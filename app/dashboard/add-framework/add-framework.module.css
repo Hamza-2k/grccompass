@@ -1,0 +1,15 @@
+.pageHeader {
+  margin-bottom: 20px;
+}
+
+.pageHeader h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--tx-primary);
+  margin-bottom: 3px;
+}
+
+.pageHeader p {
+  font-size: 0.84rem;
+  color: var(--tx-secondary);
+}
