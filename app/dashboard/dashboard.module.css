@@ -1,0 +1,19 @@
+/* ---- Makes navbar unscrollable and keeps children (pages) content scrollable */
+.dashboardLayout {
+  display: flex;
+  height: 100vh; /* fill viewport */
+  overflow: hidden;
+}
+
+.dashboardLayout > aside,
+.dashboardLayout > div {
+  flex: 0 0 var(--sidebar-w);
+  height: 100vh;
+}
+
+.dashboardContent {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px;
+}
