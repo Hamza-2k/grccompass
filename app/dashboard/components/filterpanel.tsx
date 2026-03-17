@@ -1,9 +1,11 @@
 "use client";
 
 import styles from "./filterpanel.module.css";
+import { getBrowserSupabase } from "@/lib/supabase/client";
+import { useEffect, useState } from "react";
 
 type Filter = {
-  value: string;
+  id: string;
   label: string;
 };
 
@@ -11,12 +13,100 @@ type Props = { onAction?: (updateTables: any) => any };
 
 // Parameter Prop is callback function to parent on state change of selected filters.
 export default function FilterPanel({ onAction }: Props) {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedJurisdiction, setJurisdiction] = useState("*");
+  const [selectedIndSec, setIndSec] = useState("*");
+  const [selectedCompliance, setCompliance] = useState("*");
+  const [selectedType, setType] = useState("*");
+  const [selectedEnforcement, setEnforcement] = useState("*");
+
   // Call super base to populate the following filters.
-  const jurFilters: Filter[] = [{ value: "US", label: "United States" }];
-  const indSecFilters: Filter[] = [];
-  const topicFilters: Filter[] = [];
-  const typeFilters: Filter[] = [];
-  const enforcementFilter: Filter[] = [];
+  const [jurFilters, setJurFilters] = useState<Filter[]>([]);
+  const [indSecFilters, setIndSecFilters] = useState<Filter[]>([]);
+  const [complianceFilters, setComplianceFilters] = useState<Filter[]>([]);
+
+  // type/enforcement is an enum. don't need to query database (We should import all types from database)
+  const typeFilters: string[] = [
+    "regulation",
+    "standard",
+    "guideline",
+    "best_practice",
+    "certification",
+    "framework",
+    "act/law",
+    "directive",
+  ];
+  const enforcementFilter: string[] = [
+    "pending",
+    "active",
+    "sunset",
+    "repealed",
+    "proposed",
+    "voluntary",
+  ];
+
+  // Fetch filters. All or nothing.
+  useEffect(() => {
+    let isMounted = true;
+    const fetchFilters = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const supabase = getBrowserSupabase();
+
+        const [jurResponse, indResponse, compResponse] = await Promise.all([
+          supabase.from("jurisdiction").select("jurisdiction_id, name"),
+          supabase.from("industry").select("industry_id, name"),
+          // supabase.from("").select(), // sector combine with industry?
+          supabase.from("compliance_domain").select("domain_id, name"),
+        ]);
+
+        // Check if any query returned an error
+        const errorCheck =
+          jurResponse.error ?? indResponse.error ?? compResponse.error;
+        if (errorCheck) throw errorCheck;
+        if (!isMounted) return;
+
+        // Store data in proper tables
+        setJurFilters(
+          (jurResponse.data ?? []).map((row) => ({
+            id: String(row.jurisdiction_id),
+            label: row.name,
+          })),
+        );
+
+        setIndSecFilters(
+          (indResponse.data ?? []).map((row) => ({
+            id: String(row.industry_id),
+            label: row.name,
+          })),
+        );
+
+        setComplianceFilters(
+          (compResponse.data ?? []).map((row) => ({
+            id: String(row.domain_id),
+            label: row.name,
+          })),
+        );
+      } catch (err: any) {
+        console.log(err.message);
+        if (isMounted) setError(err.message);
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    fetchFilters();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Can swap to Spinner in loading.tsx
+  if (loading) return <div>Loading...</div>;
+  if (error) return <div>An error occured in retrieving filters: {error}</div>;
 
   return (
     <>
@@ -56,7 +146,7 @@ export default function FilterPanel({ onAction }: Props) {
               <option value="*">All Jurisdictions</option>
               {jurFilters.map((option) => {
                 return (
-                  <option key={option.value} value={option.value}>
+                  <option key={option.id} value={option.id}>
                     {option.label}
                   </option>
                 );
@@ -71,7 +161,7 @@ export default function FilterPanel({ onAction }: Props) {
               <option value="*">All Industries/Sectors</option>
               {indSecFilters.map((option) => {
                 return (
-                  <option key={option.value} value={option.value}>
+                  <option key={option.id} value={option.id}>
                     {option.label}
                   </option>
                 );
@@ -80,13 +170,13 @@ export default function FilterPanel({ onAction }: Props) {
           </div>
 
           <div className={styles.group}>
-            <label>Topic Domain</label>
+            <label>Compliance Domain</label>
             {/* Add state and on change logic  */}
             <select className={styles.select}>
-              <option value="*">All Topic Domains</option>
-              {topicFilters.map((option) => {
+              <option value="*">All Compliance Domains</option>
+              {complianceFilters.map((option) => {
                 return (
-                  <option key={option.value} value={option.value}>
+                  <option key={option.id} value={option.id}>
                     {option.label}
                   </option>
                 );
@@ -101,8 +191,8 @@ export default function FilterPanel({ onAction }: Props) {
               <option value="*">All Regulation Types</option>
               {typeFilters.map((option) => {
                 return (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
+                  <option key={option} value={option}>
+                    {option}
                   </option>
                 );
               })}
@@ -116,8 +206,8 @@ export default function FilterPanel({ onAction }: Props) {
               <option value="*">All Enforcement Types</option>
               {enforcementFilter.map((option) => {
                 return (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
+                  <option key={option} value={option}>
+                    {option}
                   </option>
                 );
               })}
