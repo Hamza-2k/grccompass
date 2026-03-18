@@ -27,8 +27,8 @@ export default async function LoginPage({
         <div className="relative z-10">
           <h2 className="mb-4 font-serif text-3xl italic leading-snug text-slate-200">
             Navigate compliance<br />
-            with 
-            <span className="not-italic text-sky-400">GRCCompass</span>
+            with GRC
+            <span className="not-italic text-sky-400">Compass</span>
           </h2>
           <p className="max-w-[280px] text-sm leading-relaxed text-slate-500">
             The intelligent platform for compliance professionals navigating

@@ -1,17 +1,20 @@
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createBrowserClient } from "@supabase/ssr";
 
-let browserSupabase: SupabaseClient | null = null;
+let client: SupabaseClient | null = null;
 
 export function getBrowserSupabase() {
-  if (browserSupabase) return browserSupabase;
+  if (client) return client;
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseAnonKey) {
-    throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY");
+    throw new Error(
+      "Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY",
+    );
   }
 
-  browserSupabase = createClient(supabaseUrl, supabaseAnonKey);
-  return browserSupabase;
+  client = createBrowserClient(supabaseUrl, supabaseAnonKey);
+  return client;
 }
