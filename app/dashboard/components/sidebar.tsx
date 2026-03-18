@@ -24,7 +24,7 @@ export function Sidebar() {
   const pathname = usePathname();
   //const [isAuth, setIsAuth] = useState(true);
 
- /* useEffect(() => {
+  /* useEffect(() => {
     let mounted = true;
     try {
       const sb = getBrowserSupabase();
@@ -68,25 +68,15 @@ export function Sidebar() {
             {link.label}
           </Link>
         ))}
-        {/* Sign out as a form posting to the server action so we can run server-side signout logic */}
-        
-        <form action={signout}>
-          <button type="submit" className={styles.navItem}>
-            Sign out
-          </button>
-        </form>
-         
-
-        
-        
-        
       </nav>
 
       <div className={styles.sbFooter}>
-        {/* Hook up log out logic to button below */}
-        <Link className={styles.navItem} href="/">
-          Logout
-        </Link>
+        {/* Sign out as a form posting to the server action so we can run server-side signout logic */}
+        <form action={signout}>
+          <button type="submit" className={styles.navItem}>
+            Log out
+          </button>
+        </form>
       </div>
     </aside>
   );
