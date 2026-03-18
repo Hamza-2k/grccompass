@@ -2,10 +2,9 @@ import Link from "next/link";
 
 const demos = [
   {
-    href: "/email-password",
-    title: "Email + Password",
+    href: "/login",
+    title: "Standard Login",
     description: "Classic credentials flow with Supabase-managed sessions and a React listener that never goes stale.",
-    highlights: ["Toggle sign in/sign up", "Show the session panel", "Explain password rules"],
     theme: {
       card:
         "border border-emerald-400/30 bg-gradient-to-br from-[#0a2416] via-[#04130d] to-[#0f3022] shadow-[0_30px_70px_rgba(2,6,23,0.65)] hover:border-emerald-300/60",
@@ -40,17 +39,18 @@ const demos = [
 export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#02050b] via-[#050c1d] to-[#071426] text-slate-100">
+       
+        
+
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-6 py-16">
         <header className="space-y-4">
-          <p className="text-sm uppercase tracking-[0.25em] text-emerald-300/90">
-            Supabase × Next.js
-          </p>
+                    <span className="font-serif text-xl text-slate-100 tracking-tight">
+            GRC<span className="text-sky-400">Compass</span>
+          </span>
           <h1 className="text-4xl font-semibold text-white drop-shadow-sm">
             Two auth flows.
           </h1>
-          <p className="text-base text-slate-400">
-            Production-ready Supabase auth blueprints with real session listeners.
-          </p>
+          
         </header>
         <section className="grid gap-6 md:grid-cols-3">
           {demos.map((demo) => {
@@ -81,11 +81,8 @@ export default function Home() {
                   {demo.title}
                 </h3>
                 <p className="mt-2 text-sm text-slate-300">{demo.description}</p>
-                <ul className={`mt-4 space-y-1 text-xs ${theme?.bullets ?? "text-slate-400"}`}>
-                  {demo.highlights.map((highlight) => (
-                    <li key={highlight}>• {highlight}</li>
-                  ))}
-                </ul>
+                
+                
               </Link>
             );
           })}

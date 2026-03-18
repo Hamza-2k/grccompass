@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SignupForm } from "../../components/ui/signup-form"
+import { SignupForm } from "../../../components/ui/signup-form"
 
 export default async function SignupPage({
   searchParams,

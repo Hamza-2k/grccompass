@@ -1,5 +1,4 @@
 "use server";
-
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { CreateSupabaseServerClient } from "@/lib/supabase/server";
@@ -33,7 +32,6 @@ export async function signup(formData: FormData) {
     password: formData.get("password") as string,
   };
 
-  // Log the payload (without password in real logs) and the response for debugging.
   console.log("signup payload (email):", payload.email);
 
   const res = await supabase.auth.signUp(payload);

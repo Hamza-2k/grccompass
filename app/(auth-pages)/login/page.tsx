@@ -1,6 +1,6 @@
 import { login } from "@/app/auth/actions";
 import Link from "next/link";
-import { LoginForm } from "../../components/ui/login-form"
+import { LoginForm } from "../../../components/ui/login-form"
 
 export default async function LoginPage({
   searchParams,

@@ -51,7 +51,7 @@ export function LoginForm({
                     Forgot your password?
                   </a>
                 </div>
-                <Input name="password" id="password" type="password" required />
+                <Input name="password" id="password" type="password" required placeholder="*********"/>
               </Field>
               <Field>
                 <Button type="submit">
