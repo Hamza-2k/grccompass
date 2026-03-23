@@ -3,12 +3,15 @@ import Link from "next/link";
 import styles from "./sidebar.module.css";
 import { usePathname } from "next/navigation";
 import { signout } from "@/app/auth/actions";
-import { useEffect, useState } from "react";
-import { getBrowserSupabase } from "@/lib/supabase/client";
 
 type NavInfo = {
   label: string;
   href: string;
+};
+
+type SidebarProps = {
+  isOpen: boolean;
+  onClose: () => void;
 };
 
 const navLinks: NavInfo[] = [
@@ -20,38 +23,11 @@ const navLinks: NavInfo[] = [
   // { label: "Settings", href: "/dashboard/settings" }, // Uncomment if we add back settings page
 ];
 
-export function Sidebar() {
+export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
-  //const [isAuth, setIsAuth] = useState(true);
 
-  /* useEffect(() => {
-    let mounted = true;
-    try {
-      const sb = getBrowserSupabase();
-      // Check current session
-      sb.auth.getSession().then((res) => {
-        if (!mounted) return;
-        setIsAuth(!!res.data.session);
-      });
-
-      // Listen for auth changes to update UI
-      const { data:listener } = sb.auth.onAuthStateChange((_event, session) => {
-        if (!mounted) return;
-        setIsAuth(!!session?.user);
-      });
-
-      return () => {
-        mounted = false;
-        listener?.subscription.unsubscribe();
-      };
-    } catch (err) {
-      // If env isn't available client-side, just keep isAuth false
-      console.warn("Supabase client not initialized in Sidebar:", err);
-    }
-  }, []);
-*/
   return (
-    <aside className={styles.sidebar}>
+    <aside className={`${styles.sidebar} ${isOpen ? styles.open : ""}`}>
       <a className={styles.sbLogo}>
         <span className={styles.sbLogoName}>
           GRC <span>Compass</span>
@@ -63,6 +39,7 @@ export function Sidebar() {
           <Link
             key={link.label}
             href={link.href}
+            onClick={onClose}
             className={`${styles.navItem} ${pathname === link.href ? styles.navActive : ""}`}
           >
             {link.label}

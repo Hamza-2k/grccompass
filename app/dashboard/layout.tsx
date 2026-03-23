@@ -1,8 +1,7 @@
-import { Sidebar } from "./components/sidebar";
 import "@/app/globals.css";
-import styles from "./dashboard.module.css";
 import { CreateSupabaseServerClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import { DashboardShell } from "./components/dashboard-shell";
 
 export default async function DashboardLayout({
   children,
@@ -20,12 +19,5 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  return (
-    <div>
-      <div className={styles.dashboardLayout}>
-        <Sidebar />
-        <main className={styles.dashboardContent}>{children}</main>
-      </div>
-    </div>
-  );
+  return <DashboardShell>{children}</DashboardShell>;
 }
