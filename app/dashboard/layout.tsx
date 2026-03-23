@@ -14,7 +14,6 @@ export default async function DashboardLayout({
       redirect("/login");
     }
   } catch (err) {
-    // If the envs or client aren't configured, redirect to login as a safe default.
     console.warn("Dashboard auth check failed:", err);
     redirect("/login");
   }
