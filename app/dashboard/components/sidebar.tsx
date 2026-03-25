@@ -17,6 +17,7 @@ type SidebarProps = {
 const navLinks: NavInfo[] = [
   { label: "GRC Framework Matrix", href: "/dashboard" },
   { label: "GRC Chatbot", href: "/dashboard/chatbot" },
+  { label: "Chatbot Upload", href: "/dashboard/chatbot-upload" },
   { label: "Add Framework", href: "/dashboard/add-framework" },
   { label: "Update Metadata Tables", href: "/dashboard/update-metadata" },
   { label: "Audit Log", href: "/dashboard/audit-log" },
