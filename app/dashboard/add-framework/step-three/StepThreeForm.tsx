@@ -34,6 +34,7 @@ export default function StepThreeForm() {
   const [fetchError, setFetchError] = useState<string | null>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
     const fetchData = async () => {
       // All or nothing
       try {
@@ -45,31 +46,36 @@ export default function StepThreeForm() {
         const { data: jurData, error: jurError } = await supabase
           .from("jurisdiction")
           .select("jurisdiction_id, name, jurisdiction_type")
-          .order("name", { ascending: true });
+          .order("name", { ascending: true })
+          .abortSignal(controller.signal);
         if (jurError) throw jurError;
 
         const { data: indData, error: indError } = await supabase
           .from("industry")
           .select("industry_id, name")
-          .order("name", { ascending: true });
+          .order("name", { ascending: true })
+          .abortSignal(controller.signal);
         if (indError) throw indError;
 
         const { data: secData, error: secError } = await supabase
           .from("sector")
           .select("sector_id, name")
-          .order("name", { ascending: true });
+          .order("name", { ascending: true })
+          .abortSignal(controller.signal);
         if (secError) throw secError;
 
         const { data: domainsData, error: domainsError } = await supabase
           .from("compliance_domain")
           .select("domain_id, name")
-          .order("name", { ascending: true });
+          .order("name", { ascending: true })
+          .abortSignal(controller.signal);
         if (domainsError) throw domainsError;
 
         const { data: attributesData, error: attributesError } = await supabase
           .from("organization_attribute")
           .select("attribute_id, attribute_type, description, operator, value")
-          .order("attribute_type", { ascending: true });
+          .order("attribute_type", { ascending: true })
+          .abortSignal(controller.signal);
         if (attributesError) throw attributesError;
 
         setJurisdictions(
@@ -119,15 +125,21 @@ export default function StepThreeForm() {
               .join(", "),
           })),
         );
-      } catch (error) {
+      } catch (error: any) {
+        if (error.name === "AbortError" || error.message?.includes("aborted")) {
+          return; // Ignore
+        }
         const message = error instanceof Error ? error.message : "";
         setFetchError(`Failed to load relation options: ${message}`);
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
       }
     };
 
     fetchData();
+    return () => controller.abort();
   }, []);
 
   // Updates store array for given table name (tableKey) & id (newId).
