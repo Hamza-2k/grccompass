@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 import { CreateSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function login(formData: FormData) {
-  console.log("Login form submitted with data:")
-  
+  console.log("Login form submitted with data:");
+
   const supabase = await CreateSupabaseServerClient();
 
   const data = {
@@ -27,9 +27,19 @@ export async function login(formData: FormData) {
 export async function signup(formData: FormData) {
   const supabase = await CreateSupabaseServerClient();
 
+  const name = (formData.get("name") as string).trim();
+  const email = (formData.get("email") as string).trim();
+  const password = formData.get("password") as string;
+
   const payload = {
-    email: formData.get("email") as string,
-    password: formData.get("password") as string,
+    email: email,
+    password: password,
+    options: {
+      data: {
+        full_name: name,
+        display_name: name,
+      },
+    },
   };
 
   console.log("signup payload (email):", payload.email);
