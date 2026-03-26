@@ -62,6 +62,7 @@ export default function StepOneForm() {
 
   // Fetches data for dropdowns from the database on component mount
   useEffect(() => {
+    const controller = new AbortController();
     const fetchData = async () => {
       try {
         setIsLoading(true);
@@ -72,11 +73,13 @@ export default function StepOneForm() {
           supabase
             .from("framework")
             .select("framework_id, name")
-            .order("name", { ascending: true }),
+            .order("name", { ascending: true })
+            .abortSignal(controller.signal),
           supabase
             .from("regulatory_authority")
             .select("authority_id, name")
-            .order("name", { ascending: true }),
+            .order("name", { ascending: true })
+            .abortSignal(controller.signal),
         ]);
 
         const error = frameworkResponse.error ?? authorityResponse.error;
@@ -105,15 +108,21 @@ export default function StepOneForm() {
             label: row.name,
           })),
         );
-      } catch (error) {
+      } catch (error: any) {
+        if (error.name === "AbortError" || error.message?.includes("aborted")) {
+          return; // Ignore
+        }
         const message = error instanceof Error ? error.message : "";
         setFetchError(`Unable to load framework lookup data: ${message}`);
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
       }
     };
 
     fetchData();
+    return () => controller.abort();
   }, []);
 
   // Updates state depedent on mode toggle

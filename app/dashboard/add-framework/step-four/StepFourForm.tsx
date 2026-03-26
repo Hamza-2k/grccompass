@@ -31,6 +31,7 @@ export default function StepFourForm() {
   const [fetchError, setFetchError] = useState<string | null>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
     const fetchData = async () => {
       // All or nothing
       try {
@@ -43,7 +44,8 @@ export default function StepFourForm() {
           await supabase
             .from("subcategory")
             .select("name, description")
-            .order("name", { ascending: true });
+            .order("name", { ascending: true })
+            .abortSignal(controller.signal);
         if (subcategoryError) throw subcategoryError;
 
         setSubcategories(
@@ -52,15 +54,21 @@ export default function StepFourForm() {
             description: String(row.description),
           })),
         );
-      } catch (error) {
+      } catch (error: any) {
+        if (error.name === "AbortError" || error.message?.includes("aborted")) {
+          return; // Ignore
+        }
         const message = error instanceof Error ? error.message : "";
         setFetchError(`Failed to load subcategories: ${message}`);
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
       }
     };
 
     fetchData();
+    return () => controller.abort();
   }, []);
 
   // Updates store array of selected subcategories

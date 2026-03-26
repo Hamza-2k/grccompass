@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import {
@@ -11,7 +11,6 @@ import {
   useDraftStore,
 } from "../zustandDataStore/useAddFrameworkDraftStore";
 import styles from "../add-framework.module.css";
-import { Http2ServerRequest } from "http2";
 
 function checkMissingFields(stepOne: StepOneDraft, stepTwo: StepTwoDraft) {
   let content = []; // Stores invalid field divs to present to user
@@ -173,6 +172,9 @@ export default function ReviewForm() {
 
   const onSubmit = async (event: React.SubmitEvent) => {
     event.preventDefault();
+    setIsLoading(true);
+
+    const supabase = getBrowserSupabase();
     const payload = formulateProcedurePayload(
       stepOne,
       stepTwo,
@@ -180,9 +182,24 @@ export default function ReviewForm() {
       stepFour,
     );
 
-    console.log(payload);
-    // resetDraft();
-    // router.push("/dashboard/add-framework");
+    // Sending payload
+    try {
+      const { data, error } = await supabase.rpc("handle_new_framework", {
+        payload: payload,
+      });
+      if (error) {
+        throw error;
+      }
+      alert(`Successfully Submitted Framework: ${data}`);
+      console.log("Successfully Submitted Framework:", data);
+      resetDraft();
+      router.push("/dashboard/add-framework");
+    } catch (error: any) {
+      alert(`Submission failed: ${error?.message} ${error?.hint}`);
+      console.error("Submission failed:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -197,12 +214,18 @@ export default function ReviewForm() {
           Else an error Message will be displayed.
         </p>
       </div>
-      {isLoading && <h2>Attemping to load</h2>}
-      <div className={`${styles.buttonWrapper}`}>
-        <button className={styles.primaryButton} type="submit">
-          Submit
-        </button>
-      </div>
+      {isLoading && (
+        <div className={`${styles.buttonWrapper}`}>
+          <h2>Attemping to submit!</h2>{" "}
+        </div>
+      )}
+      {!isLoading && (
+        <div className={`${styles.buttonWrapper}`}>
+          <button className={styles.primaryButton} type="submit">
+            Submit
+          </button>
+        </div>
+      )}
     </form>
   );
 }
