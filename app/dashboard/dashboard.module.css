@@ -5,8 +5,7 @@
   overflow: hidden;
 }
 
-.dashboardLayout > aside,
-.dashboardLayout > div {
+.dashboardLayout > aside {
   flex: 0 0 var(--sidebar-w);
   height: 100vh;
 }
@@ -16,4 +15,59 @@
   min-height: 0;
   overflow: auto;
   padding: 24px;
+}
+
+/* ---- Hamburger button is hidden when window size > 1024px ---- */
+.hamburger {
+  display: none;
+}
+
+.hamburgerLine {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: #e2e8f0;
+  border-radius: 2px;
+}
+
+/* ---- Mobile/under 1024px display  ---- */
+.backdrop {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .dashboardLayout {
+    position: relative;
+  }
+
+  .hamburger {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    justify-content: center;
+    align-items: center;
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 50;
+    width: 40px;
+    height: 40px;
+    background: var(--sb-bg);
+    border: 1px solid var(--sb-border);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  /* Padding so hamburger doesn't cover top of page */
+  .dashboardContent {
+    padding-top: 64px;
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(0, 0, 0, 0.45);
+  }
 }
