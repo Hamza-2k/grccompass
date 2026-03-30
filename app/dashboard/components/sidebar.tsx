@@ -51,6 +51,7 @@ export function Sidebar() {
   }, []);
 */
   return (
+
     <aside className={styles.sidebar}>
       <a className={styles.sbLogo}>
         <span className={styles.sbLogoName}>
