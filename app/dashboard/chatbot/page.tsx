@@ -95,7 +95,7 @@ export default function Chat() {
                   }`}
               >
                 <div className={`text-[10px] uppercase font-bold mb-1 opacity-70`}>
-                  {message.role === 'user' ? 'Saad (You)' : 'Compliance Bot'}
+                  {message.role === 'user' ? 'You' : 'Compliance Bot'}
                 </div>
                 <div className="text-sm leading-relaxed">
                   {message.parts.map((part, index) => (
