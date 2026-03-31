@@ -77,125 +77,136 @@ export default function Chat() {
   }
 
   return (
-    <main className="flex flex-col w-full max-w-3xl py-10 mx-auto px-4">
-      <h1 className="text-2xl font-bold mb-6">Cybersecurity Compliance Chatbot</h1>
+    <div className="flex h-screen bg-gray-50 overflow-hidden">
+      {/* SIDEBAR: Knowledge Base Controls */}
+      <aside className="w-80 border-r bg-white p-6 flex flex-col gap-8 overflow-y-auto hidden md:flex">
+        <div>
+          <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">Knowledge Base</h2>
 
-      <section className="mb-10 border rounded p-4">
-        <h2 className="text-lg font-semibold mb-2">Add Resource Text</h2>
-        <p className="text-sm mb-3">
-          Paste a document or document section here to add it to the knowledge base.
-        </p>
+          {/* PDF Upload Section */}
+          <div className="bg-blue-50 p-4 rounded-xl mb-4 border border-blue-100">
+            <h3 className="text-sm font-bold text-blue-900 mb-2">Upload PDF</h3>
+            <form onSubmit={handlePdfUpload} className="flex flex-col gap-2">
+              <input
+                type="file"
+                accept="application/pdf"
+                onChange={e => setPdfFile(e.target.files?.[0] || null)}
+                className="text-xs text-gray-600 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-blue-600 file:text-white"
+              />
+              <button
+                type="submit"
+                disabled={isUploading || !pdfFile}
+                className="w-full text-xs py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 transition"
+              >
+                {isUploading ? 'Working...' : 'Ingest PDF'}
+              </button>
+            </form>
+            {uploadMessage && <p className="mt-2 text-[10px] text-blue-700 italic">{uploadMessage}</p>}
+          </div>
 
-        <form
-          onSubmit={e => {
-            e.preventDefault();
+          {/* Manual Text Input */}
+          <div className="bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <h3 className="text-sm font-bold text-gray-700 mb-2">Paste Text</h3>
+            <textarea
+              className="w-full min-h-[100px] text-xs p-2 border rounded-lg mb-2 focus:ring-1 focus:ring-blue-500 outline-none"
+              value={resourceText}
+              placeholder="Paste compliance notes..."
+              onChange={e => setResourceText(e.target.value)}
+            />
+            <button
+              onClick={async () => {
+                if (!resourceText.trim()) return;
+                startTransition(async () => {
+                  const result = await createResource({
+                    title: 'Manual Input',
+                    content: resourceText,
+                    sourceType: 'text',
+                  });
+                  setResourceMessage(result ?? '');
+                  setResourceText('');
+                });
+              }}
+              disabled={isPending || !resourceText.trim()}
+              className="w-full text-xs py-2 border border-gray-300 rounded-lg hover:bg-white transition"
+            >
+              {isPending ? 'Adding...' : 'Add Snippet'}
+            </button>
+          </div>
+        </div>
+      </aside>
 
-            startTransition(async () => {
-              const result = await createResource({
-                title: 'Manual Input',
-                content: resourceText,
-                sourceType: 'text',
-              });
-              setResourceMessage(result ?? '');
-              setResourceText('');
-            });
-          }}
-          className="flex flex-col gap-3"
-        >
-          <textarea
-            className="w-full min-h-[180px] p-3 border rounded"
-            value={resourceText}
-            placeholder="Paste document text here..."
-            onChange={e => setResourceText(e.target.value)}
-          />
+      {/* MAIN CONTENT: Chat Interface */}
+      <main className="flex-1 flex flex-col h-full bg-white relative">
+        {/* Header */}
+        <header className="h-16 border-b flex items-center px-8 justify-between bg-white/80 backdrop-blur-md sticky top-0 z-10">
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse" />
+            <h1 className="font-bold text-gray-800">GRC Compass <span className="font-normal text-gray-400 ml-2">| Cybersecurity Assistant</span></h1>
+          </div>
+        </header>
 
-          <button
-            type="submit"
-            disabled={isPending || !resourceText.trim()}
-            className="px-4 py-2 border rounded"
-          >
-            {isPending ? 'Adding...' : 'Add Resource'}
-          </button>
-        </form>
-
-        {resourceMessage && <p className="mt-3 text-sm">{resourceMessage}</p>}
-      </section>
-
-      <section className="mb-10 border rounded p-4">
-        <h2 className="text-lg font-semibold mb-2">Upload PDF</h2>
-        <p className="text-sm mb-3">
-          Upload a PDF and its text will be extracted and added to the knowledge base.
-        </p>
-
-        <form onSubmit={handlePdfUpload} className="flex flex-col gap-3">
-          <input
-            type="file"
-            accept="application/pdf"
-            onChange={e => setPdfFile(e.target.files?.[0] || null)}
-            className="border rounded p-2"
-          />
-
-          <button
-            type="submit"
-            disabled={isUploading || !pdfFile}
-            className="px-4 py-2 border rounded"
-          >
-            {isUploading ? 'Uploading...' : 'Upload PDF'}
-          </button>
-        </form>
-
-        {uploadMessage && <p className="mt-3 text-sm">{uploadMessage}</p>}
-      </section>
-
-      <section className="mb-6 flex flex-col gap-4">
-        {messages.map(message => (
-          <div
-            key={message.id}
-            className={`max-w-[85%] rounded-lg p-4 whitespace-pre-wrap ${message.role === 'user'
-              ? 'self-end bg-blue-600 text-white'
-              : 'self-start bg-gray-100 text-black'
-              }`}
-          >
-            <div className="text-xs font-semibold mb-2">
-              {message.role === 'user' ? 'You' : 'Assistant'}
+        {/* Messages Area */}
+        <section className="flex-1 overflow-y-auto p-8 space-y-6 scrollbar-thin scrollbar-thumb-gray-200">
+          {messages.map(message => (
+            <div
+              key={message.id}
+              className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+            >
+              <div
+                className={`max-w-[75%] rounded-2xl p-4 shadow-sm ${message.role === 'user'
+                    ? 'bg-blue-600 text-white rounded-tr-none'
+                    : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none'
+                  }`}
+              >
+                <div className={`text-[10px] uppercase font-bold mb-1 opacity-70`}>
+                  {message.role === 'user' ? 'Saad (You)' : 'Compliance Bot'}
+                </div>
+                <div className="text-sm leading-relaxed">
+                  {message.parts.map((part, index) => (
+                    part.type === 'text' && <p key={index}>{part.text}</p>
+                  ))}
+                </div>
+              </div>
             </div>
+          ))}
+          {status === 'streaming' && (
+            <div className="flex justify-start">
+              <div className="bg-gray-100 rounded-full px-4 py-2 text-xs text-gray-500 animate-bounce">
+                Bot is analyzing documents...
+              </div>
+            </div>
+          )}
+        </section>
 
-            {message.parts.map((part, index) => {
-              if (part.type === 'text') {
-                return <p key={`${message.id}-${index}`}>{part.text}</p>;
-              }
-              return null;
-            })}
-          </div>
-        ))}
-
-        {status === 'streaming' && (
-          <div className="self-start bg-gray-100 rounded-lg p-4 text-sm text-gray-600">
-            Assistant is typing...
-          </div>
-        )}
-      </section>
-
-      <form
-        onSubmit={e => {
-          e.preventDefault();
-          if (!input.trim()) return;
-          sendMessage({ text: input });
-          setInput('');
-        }}
-        className="flex gap-2"
-      >
-        <input
-          className="flex-1 p-3 border rounded"
-          value={input}
-          placeholder="Type your message..."
-          onChange={e => setInput(e.currentTarget.value)}
-        />
-
-        <button type="submit" className="px-4 py-2 border rounded">
-          Send
-        </button>
-      </form>
-    </main>
+        {/* Input Area */}
+        <footer className="p-6 bg-white border-t">
+          <form
+            onSubmit={e => {
+              e.preventDefault();
+              if (!input.trim()) return;
+              sendMessage({ text: input });
+              setInput('');
+            }}
+            className="max-w-4xl mx-auto relative group"
+          >
+            <input
+              className="w-full p-4 pr-16 bg-gray-50 border border-gray-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none shadow-inner"
+              value={input}
+              placeholder="Ask about compliance, frameworks, or security controls..."
+              onChange={e => setInput(e.currentTarget.value)}
+            />
+            <button
+              type="submit"
+              className="absolute right-2 top-2 bottom-2 px-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors shadow-lg active:scale-95"
+            >
+              Send
+            </button>
+          </form>
+          <p className="text-center text-[10px] text-gray-400 mt-3">
+            Powered by Gemini 2.0 Flash & Drizzle RAG
+          </p>
+        </footer>
+      </main>
+    </div>
   );
 }
