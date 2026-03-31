@@ -630,7 +630,7 @@ Requirement 2`}
           </div>
 
           <div className={styles.field}>
-            <label htmlFor="effectiveDate">Effective date</label>
+            <label htmlFor="effectiveDate">Effective date*</label>
             <input
               id="effectiveDate"
               className={styles.input}

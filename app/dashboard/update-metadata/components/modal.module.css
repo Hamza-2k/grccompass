@@ -1,0 +1,52 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 20px;
+  width: 340px;
+  max-width: 90%;
+}
+
+.modal p {
+  color: var(--tx-primary);
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.cancel,
+.confirm {
+  border: none;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.cancel {
+  background: var(--bg);
+}
+
+.confirm {
+  background: var(--teal);
+  color: var(--tx-primary);
+}
+
+.confirm:hover,
+.cancel:hover {
+  filter: brightness(0.9);
+}
