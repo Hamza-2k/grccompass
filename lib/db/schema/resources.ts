@@ -1,8 +1,10 @@
 import { sql } from 'drizzle-orm';
-import { text, varchar, timestamp, pgTable } from 'drizzle-orm/pg-core';
+import { text, varchar, timestamp, pgSchema } from 'drizzle-orm/pg-core';
 import { nanoid } from 'nanoid';
 
-export const resources = pgTable('resources', {
+const chatbot = pgSchema('chatbot');
+
+export const resources = chatbot.table('resources', {
   id: varchar('id', { length: 191 })
     .primaryKey()
     .$defaultFn(() => nanoid()),

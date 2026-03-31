@@ -13,19 +13,16 @@ export async function POST(req: Request) {
       return Response.json({ error: 'No PDF file uploaded' }, { status: 400 });
     }
 
-    if (file.type !== 'application/pdf') {
-      return Response.json({ error: 'Uploaded file is not a PDF' }, { status: 400 });
-    }
-
     const bytes = await file.arrayBuffer();
     const data = new Uint8Array(bytes);
 
     const parser = new PDFParse({ data, CanvasFactory });
     const result = await parser.getText();
+
     const text = result.text?.trim();
 
     if (!text) {
-      return Response.json({ error: 'Could not extract text from PDF' }, { status: 400 });
+      return Response.json({ error: 'No text extracted' }, { status: 400 });
     }
 
     const message = await createResource({
@@ -34,26 +31,13 @@ export async function POST(req: Request) {
       sourceType: 'pdf',
     });
 
-    if (!message.startsWith('Resource successfully created')) {
-      return Response.json(
-        { error: message },
-        { status: 500 }
-      );
-    }
-
-    return Response.json({
-      success: true,
-      message,
-      extractedLength: text.length,
-    });
+    return Response.json({ success: true, message });
   } catch (error) {
     console.error('upload-pdf error:', error);
 
     return Response.json(
-      {
-        error: error instanceof Error ? error.message : 'Unknown upload error',
-      },
-      { status: 500 },
+      { error: 'Upload failed' },
+      { status: 500 }
     );
   }
 }

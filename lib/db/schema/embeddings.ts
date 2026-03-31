@@ -1,8 +1,10 @@
 import { nanoid } from 'nanoid';
-import { index, pgTable, text, varchar, vector } from 'drizzle-orm/pg-core';
+import { index, text, varchar, vector, pgSchema } from 'drizzle-orm/pg-core';
 import { resources } from './resources';
 
-export const embeddings = pgTable(
+const chatbot = pgSchema('chatbot');
+
+export const embeddings = chatbot.table(
   'embeddings',
   {
     id: varchar('id', { length: 191 })
