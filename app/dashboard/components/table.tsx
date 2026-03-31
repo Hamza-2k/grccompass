@@ -1,15 +1,18 @@
 import { table } from "console";
 import styles from "./table.module.css";
 import { Row } from "@/app/dashboard/types/table-types";
+import { DataRow } from "../types/grc-matrix-types";
+import { ExpandableCell } from "./helper/Expandable";
 
 // This function provides styling to individual data cells
-function cellStyle(header: string, cellData: string | string[]) {
+function cellStyle(header: string, cellData: string | string[] | undefined) {
   // Tag row
   if (Array.isArray(cellData)) {
     return (
       <div className={styles.tagRow}>
         {cellData.map((value) => (
           <span key={value} className={styles.tablePill}>
+            
             {value}
           </span>
         ))}
@@ -18,16 +21,16 @@ function cellStyle(header: string, cellData: string | string[]) {
   }
   // Other row cell styling
   const cellHeader = header.toLowerCase();
-  const valueLower = cellData.toLowerCase();
+  const valueLower = cellData?.toLowerCase();
   switch (cellHeader) {
     case "name":
       return <div className={styles.cellName}>{cellData}</div>;
     case "type":
-    case "jur":
-    case "ind":
+    case "jurisdiction":
+    case "industry":
     case "topics":
       return <span className={styles.tablePill}>{cellData}</span>;
-    case "enf":
+    case "enforcement":
       if (valueLower === "voluntary") {
         return (
           <span className={`${styles.tablePill} ${styles.green}`}>
@@ -42,10 +45,11 @@ function cellStyle(header: string, cellData: string | string[]) {
       } else {
         return <span className={styles.tablePill}>{cellData}</span>;
       }
-    case "date":
+    case "effective_date":
       return <span className={styles.cellDefault}>{cellData}</span>;
     default:
-      return <div className={styles.cellDesc}>{cellData}</div>;
+      return <ExpandableCell text={cellData ?? ""} />;
+   
   }
 }
 
@@ -56,7 +60,7 @@ export default function InteractableTable({
   buttonFunc,
   hasSearch,
 }: {
-  data: Row[];
+  data: DataRow[];
   headers: string[]; // Object with string key/
   hasExport: boolean;
   hasSearch: boolean;
@@ -126,6 +130,7 @@ export default function InteractableTable({
                   })}
                   <td>
                     {/* Need to add logic so that is grabs id of row and calls buttonFunc*/}
+                    {row.name && row.name.length > 0 &&
                     <button
                       className={`${styles.btnSm} ${styles.blue}`}
                       onClick={buttonFunc}
@@ -133,6 +138,7 @@ export default function InteractableTable({
                     >
                       Details
                     </button>
+                    }
                   </td>
                 </tr>
               ))}

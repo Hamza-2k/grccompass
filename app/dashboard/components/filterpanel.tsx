@@ -2,7 +2,7 @@
 
 import styles from "./filterpanel.module.css";
 import { getBrowserSupabase } from "@/lib/supabase/client";
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 
 type Filter = {
   id: string;
@@ -21,12 +21,22 @@ export default function FilterPanel({ onAction }: Props) {
   const [selectedType, setType] = useState("*");
   const [selectedEnforcement, setEnforcement] = useState("*");
 
+
   // Call super base to populate the following filters.
   const [jurFilters, setJurFilters] = useState<Filter[]>([]);
   const [indSecFilters, setIndSecFilters] = useState<Filter[]>([]);
   const [complianceFilters, setComplianceFilters] = useState<Filter[]>([]);
-
   // type/enforcement is an enum. don't need to query database (We should import all types from database)
+  useEffect(() => {
+    onAction?.({
+      jurisdictionId: selectedJurisdiction,
+      industryId: selectedIndSec,
+      complianceId: selectedCompliance,
+      type: selectedType,
+      enforcement: selectedEnforcement,
+    });
+  }, [selectedJurisdiction, selectedIndSec, selectedCompliance, selectedType, selectedEnforcement]);
+
   const typeFilters: string[] = [
     "regulation",
     "standard",
@@ -63,6 +73,7 @@ export default function FilterPanel({ onAction }: Props) {
           supabase.from("compliance_domain").select("domain_id, name"),
         ]);
 
+
         // Check if any query returned an error
         const errorCheck =
           jurResponse.error ?? indResponse.error ?? compResponse.error;
@@ -90,6 +101,8 @@ export default function FilterPanel({ onAction }: Props) {
             label: row.name,
           })),
         );
+
+        
       } catch (err: any) {
         console.log(err.message);
         if (isMounted) setError(err.message);
@@ -108,6 +121,19 @@ export default function FilterPanel({ onAction }: Props) {
   if (loading) return <div>Loading...</div>;
   if (error) return <div>An error occured in retrieving filters: {error}</div>;
 
+const handleChange = (filterType: string, value: string) => {
+  if (filterType === "jurisdiction") {
+    setJurisdiction(value);
+  } else if (filterType === "industry") {
+    setIndSec(value);
+  } else if (filterType === "compliance") {
+    setCompliance(value);
+  } else if (filterType === "type") {
+    setType(value);
+  } else if (filterType === "enforcement") {
+    setEnforcement(value);
+  }
+};
   return (
     <>
       <div className={styles.filterCard}>
@@ -133,7 +159,13 @@ export default function FilterPanel({ onAction }: Props) {
             Filters
           </div>
           {/* Add on click reset filter logic */}
-          <button className={styles.clearAllBtn} type="button">
+          <button className={styles.clearAllBtn} type="button" onClick={() => {
+            setJurisdiction("*");
+            setIndSec("*");
+            setCompliance("*");
+            setType("*");
+            setEnforcement("*");
+          }}>
             Clear all
           </button>
         </div>
@@ -142,7 +174,11 @@ export default function FilterPanel({ onAction }: Props) {
           <div className={styles.group}>
             <label>Jurisdiction</label>
             {/* Add state and on change logic  */}
-            <select className={styles.select}>
+            <select
+              className={styles.select}
+              value={selectedJurisdiction}
+              onChange={(e) => handleChange("jurisdiction", e.target.value)}
+            >
               <option value="*">All Jurisdictions</option>
               {jurFilters.map((option) => {
                 return (
@@ -157,7 +193,11 @@ export default function FilterPanel({ onAction }: Props) {
           <div className={styles.group}>
             <label>Industry / Sector</label>
             {/* Add state and on change logic  */}
-            <select className={styles.select}>
+            <select
+              className={styles.select}
+              value={selectedIndSec}
+              onChange={(e) => handleChange("industry", e.target.value)}
+            >
               <option value="*">All Industries/Sectors</option>
               {indSecFilters.map((option) => {
                 return (
@@ -172,7 +212,11 @@ export default function FilterPanel({ onAction }: Props) {
           <div className={styles.group}>
             <label>Compliance Domain</label>
             {/* Add state and on change logic  */}
-            <select className={styles.select}>
+            <select
+              className={styles.select}
+              value={selectedCompliance}
+              onChange={(e) => handleChange("compliance", e.target.value)}
+            >
               <option value="*">All Compliance Domains</option>
               {complianceFilters.map((option) => {
                 return (
@@ -187,7 +231,11 @@ export default function FilterPanel({ onAction }: Props) {
           <div className={styles.group}>
             <label>Regulation Type</label>
             {/* Add state and on change logic  */}
-            <select className={styles.select}>
+            <select
+              className={styles.select}
+              value={selectedType}
+              onChange={(e) => handleChange("type", e.target.value)}
+            >
               <option value="*">All Regulation Types</option>
               {typeFilters.map((option) => {
                 return (
@@ -202,7 +250,11 @@ export default function FilterPanel({ onAction }: Props) {
           <div className={styles.group}>
             <label>Enforcement</label>
             {/* Add state and on change logic  */}
-            <select className={styles.select}>
+            <select
+              className={styles.select}
+              value={selectedEnforcement}
+              onChange={(e) => handleChange("enforcement", e.target.value)}
+            >
               <option value="*">All Enforcement Types</option>
               {enforcementFilter.map((option) => {
                 return (

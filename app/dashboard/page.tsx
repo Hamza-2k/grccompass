@@ -4,18 +4,17 @@ import styles from "./grc-matrix.module.css";
 import StatsCard from "./components/statscard";
 import InteractableTable from "./components/table";
 import FilterPanel from "./components/filterpanel";
-import { Filters, StatCard } from "./types/grc-matrix-types";
+import { Filters, StatCard,DataRow } from "./types/grc-matrix-types";
+import { useEffect, useRef, useState } from "react";
+import { getBrowserSupabase } from "@/lib/supabase/client";
 
-// Delete. retriever from supabase
-const tempData: Filters = {
-  jurisdiction: ["Canada", "US"],
-  industry: ["Finanace", "Fishing :)"],
-  topicDomain: ["Operational Resillience", "cybersecurity"],
-  type: ["Framework", "Act/Law"],
-  enforcement: ["Mandatory", "Voluntary"],
-};
+
 
 export default function GRCMatrixPage() {
+const [updatedRow, setUpdatedRow] = useState<DataRow[]>([]);
+const request=useRef(0)
+console.log("Updated row state in GRCMatrixPage:", updatedRow);
+
   // This page will eventually get data from supabase for now using static data.
   // It's fine to call supabase directly in this component (client component) as we're using row level security
   // and all data fetching is scoped to the logged in user. We can also use server components and call supabase
@@ -23,26 +22,75 @@ export default function GRCMatrixPage() {
 
   // Stats card is dynamically filled.
   // Add logic to fill in value on table data. Can change add/remove cards as we wish.
-  const statsData: StatCard[] = [
-    { label: "Frameworks", value: 4 },
-    { label: "jurisdiction", value: 3 },
-    { label: "industries", value: 2 },
-    { label: "Mandatory", value: 1 },
-  ];
+
+  function calculateStats(data: DataRow[]): StatCard[] {
+    const frameworks = data.length;
+
+   return [
+      { label: "Frameworks", value: frameworks },
+      { label: "Jurisdictions", value:  new Set(data.map(row => row.jurisdiction)).size },
+      { label: "Industries", value: new Set(data.flatMap(row => row.industry)).size },
+      { label: "Mandatory", value: data.filter(row => row.enforcement.toLowerCase() === "active").length },
+    ];
+  }
 
   // Retrieve this data from data base. Figure out how to deal with multiple rows.
-  const tempTableData = [
-    {
-      name: "NIST Cybersecurity Framework",
-      type: "Framework",
-      jur: "US",
-      ind: ["Cross-Industry", "Government", "Financial Services"],
-      topics: ["Cybersecurity", "Risk Management"],
-      enf: "Voluntary",
-      date: "2014-02",
-      desc: "Voluntary framework of standards, guidelines, and practices for managing cybersecurity risk.",
-    },
-  ];
+
+
+  
+async function handleDataUpdate(updatedFilters: Filters) {
+  const supabase = getBrowserSupabase();  
+      const myId = ++request.current; // capture this request's id
+
+
+try{
+    const normalizeParam = (v?: string[] | string) => {
+      if (v == null) return null;
+      const arr = Array.isArray(v) ? v : [v];
+      if (arr.includes("*")) return null;
+      return arr;
+    };
+
+    const params = {
+      p_jurisdiction_ids: normalizeParam(updatedFilters.jurisdictionId),
+      p_industry_ids: normalizeParam(updatedFilters.industryId),
+      p_domain_ids: normalizeParam(updatedFilters.complianceId),
+      p_regulation_types: normalizeParam(updatedFilters.type),
+      p_enforcement: normalizeParam(updatedFilters.enforcement),
+    };
+
+    const { data, error } = await supabase.rpc("filter_frameworks", params);
+
+    console.log("RPC result:", { myId, data, error });
+
+    if (myId !== request.current) {
+      console.log("Discarding stale response", myId);
+      return;
+    }
+
+    if (error) {
+      console.error("RPC error:", error);
+      setUpdatedRow([]);
+      return;
+    }
+
+    // Map RPC rows to DataRow shape if present
+
+
+    setUpdatedRow(data);
+    }catch (err) {
+      console.error("Error in handleDataUpdate:", err);
+    }
+
+    
+  
+
+    // This function will be called when filters are updated in the FilterPanel component.
+    // You can use the updatedFilters to fetch new data from your database and update the table.
+
+    } 
+
+  
   // Object Keys in here HAVE to match keys in tableData
   const columnHeader = [
     "Name",
@@ -53,8 +101,8 @@ export default function GRCMatrixPage() {
     "Enforcement",
     "Effective Date",
     "Description",
-    "More Details",
   ];
+
 
   return (
     <>
@@ -66,13 +114,13 @@ export default function GRCMatrixPage() {
         </p>
       </div>
       {/* Stat cards */}
-      <StatsCard stats={statsData} />
+       <StatsCard stats={calculateStats(updatedRow)} /> 
 
-      {/* Filter panel: Add callback functionality */}
-      <FilterPanel onAction={(something: any) => "nothing"} />
-      {/* Table: Add button functionality for more details */}
+
+    <FilterPanel onAction={handleDataUpdate} />
+   {/* Table: Add button functionality for more details */}
       <InteractableTable
-        data={tempTableData}
+        data={updatedRow}
         headers={columnHeader}
         hasExport={true}
         hasSearch={true}
