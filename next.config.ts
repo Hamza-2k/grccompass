@@ -1,7 +1,5 @@
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
-  /* config options here */
+const nextConfig = {
+  serverExternalPackages: ['pdf-parse', '@napi-rs/canvas'],
 };
 
 export default nextConfig;
