@@ -20,7 +20,7 @@ export default function Chat() {
               type: 'text',
               text:
                 "Hello. I'm your cybersecurity compliance assistant.\n\n" +
-                'I can help you understand uploaded PDFs, pasted document text, and security requirements.\n\n' +
+'I can help you understand security requirements, compliance frameworks, and risk controls.\n\n' +
                 'You can ask things like:\n' +
                 '• What does this document say about incident response?\n' +
                 '• What controls are mentioned for backups?\n' +
@@ -139,7 +139,7 @@ export default function Chat() {
             </button>
           </form>
           <p className="text-center text-[10px] text-gray-400 mt-3">
-            Powered by Gemini 2.0 Flash & Drizzle RAG
+            Powered by Gemini 2.5 Flash & Drizzle RAG
           </p>
         </footer>
       </main>
