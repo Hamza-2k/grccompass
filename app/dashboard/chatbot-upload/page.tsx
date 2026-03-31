@@ -85,8 +85,11 @@ export default function ChatUpload() {
         sourceType: 'text',
       });
 
-      // show result message
-      setResourceMessage(result ?? '');
+      if (result.success) {
+        setResourceMessage('Snippet added successfully.');
+      } else {
+        setResourceMessage(result.error || 'Failed to add snippet.');
+      }
 
       // clear input box
       setResourceText('');
@@ -116,23 +119,23 @@ export default function ChatUpload() {
               htmlFor="pdf-upload"
               className="flex flex-col items-center justify-center w-full h-32 border-2 border-blue-300 border-dashed rounded-lg cursor-pointer bg-white hover:bg-blue-50 transition-all"
             >
-            <div className="flex flex-col items-center justify-center pt-5 pb-6">
-              <svg className="w-8 h-8 mb-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-              </svg>
-              <p className="mb-2 text-sm text-blue-700 font-medium">
-                {pdfFile ? `File Selected: ${pdfFile.name}` : "Click here to select a PDF"}
-              </p>
-            </div>
+              <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                <svg className="w-8 h-8 mb-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                </svg>
+                <p className="mb-2 text-sm text-blue-700 font-medium">
+                  {pdfFile ? `File Selected: ${pdfFile.name}` : "Click here to select a PDF"}
+                </p>
+              </div>
 
-            {/* File input */}
-            <input
-              id="pdf-upload"
-              type="file"
-              accept="application/pdf"
-              className="hidden"
-              onChange={(e) => setPdfFile(e.target.files?.[0] || null)}
-            />
+              {/* File input */}
+              <input
+                id="pdf-upload"
+                type="file"
+                accept="application/pdf"
+                className="hidden"
+                onChange={(e) => setPdfFile(e.target.files?.[0] || null)}
+              />
             </label>
 
             {/* Upload button */}
