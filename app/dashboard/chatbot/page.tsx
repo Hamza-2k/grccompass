@@ -1,17 +1,10 @@
 'use client';
 
 import { useChat } from '@ai-sdk/react';
-import { useEffect, useState, useTransition } from 'react';
-import { createResource } from '@/lib/actions/resources';
+import { useEffect, useState } from 'react';
 
 export default function Chat() {
   const [input, setInput] = useState('');
-  const [resourceText, setResourceText] = useState('');
-  const [resourceMessage, setResourceMessage] = useState('');
-  const [uploadMessage, setUploadMessage] = useState('');
-  const [pdfFile, setPdfFile] = useState<File | null>(null);
-  const [isPending, startTransition] = useTransition();
-  const [isUploading, setIsUploading] = useState(false);
   const [bootstrapped, setBootstrapped] = useState(false);
 
   const { messages, setMessages, sendMessage, status } = useChat();
@@ -78,63 +71,6 @@ export default function Chat() {
 
   return (
     <div className="flex h-screen bg-gray-50 overflow-hidden">
-      {/* SIDEBAR: Knowledge Base Controls */}
-      <aside className="w-80 border-r bg-white p-6 flex flex-col gap-8 overflow-y-auto hidden md:flex">
-        <div>
-          <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">Knowledge Base</h2>
-
-          {/* PDF Upload Section */}
-          <div className="bg-blue-50 p-4 rounded-xl mb-4 border border-blue-100">
-            <h3 className="text-sm font-bold text-blue-900 mb-2">Upload PDF</h3>
-            <form onSubmit={handlePdfUpload} className="flex flex-col gap-2">
-              <input
-                type="file"
-                accept="application/pdf"
-                onChange={e => setPdfFile(e.target.files?.[0] || null)}
-                className="text-xs text-gray-600 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-blue-600 file:text-white"
-              />
-              <button
-                type="submit"
-                disabled={isUploading || !pdfFile}
-                className="w-full text-xs py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 transition"
-              >
-                {isUploading ? 'Working...' : 'Ingest PDF'}
-              </button>
-            </form>
-            {uploadMessage && <p className="mt-2 text-[10px] text-blue-700 italic">{uploadMessage}</p>}
-          </div>
-
-          {/* Manual Text Input */}
-          <div className="bg-gray-50 p-4 rounded-xl border border-gray-200">
-            <h3 className="text-sm font-bold text-gray-700 mb-2">Paste Text</h3>
-            <textarea
-              className="w-full min-h-[100px] text-xs p-2 border rounded-lg mb-2 focus:ring-1 focus:ring-blue-500 outline-none"
-              value={resourceText}
-              placeholder="Paste compliance notes..."
-              onChange={e => setResourceText(e.target.value)}
-            />
-            <button
-              onClick={async () => {
-                if (!resourceText.trim()) return;
-                startTransition(async () => {
-                  const result = await createResource({
-                    title: 'Manual Input',
-                    content: resourceText,
-                    sourceType: 'text',
-                  });
-                  setResourceMessage(result ?? '');
-                  setResourceText('');
-                });
-              }}
-              disabled={isPending || !resourceText.trim()}
-              className="w-full text-xs py-2 border border-gray-300 rounded-lg hover:bg-white transition"
-            >
-              {isPending ? 'Adding...' : 'Add Snippet'}
-            </button>
-          </div>
-        </div>
-      </aside>
-
       {/* MAIN CONTENT: Chat Interface */}
       <main className="flex-1 flex flex-col h-full bg-white relative">
         {/* Header */}
