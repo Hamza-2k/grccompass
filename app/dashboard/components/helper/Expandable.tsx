@@ -13,7 +13,7 @@ export  function ExpandableCell({ text }: { text: string }) {
       {expanded ? text : `${text.slice(0, limit)}${isLong ? "..." : ""}`}
       {isLong && (
         <button
-          className={styles.tablePill}
+          className={`${styles.tablePill} ${styles.minWidth150}`}
           onClick={() => setExpanded(!expanded)}
           type="button"
         >
