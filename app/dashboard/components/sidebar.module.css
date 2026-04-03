@@ -1,6 +1,7 @@
 .sidebar {
   width: var(--sidebar-w);
   height: 100vh;
+  height: 100svh; /* Small viewport height */
   background: var(--sb-bg);
   border-right: 1px solid var(--sb-border);
   display: flex;
