@@ -14,13 +14,13 @@ export type Filters = {
 export type DataRow = {
   name: string;
   type: string;
-  jurisdiction: string[];
-  industry: string[];   
-  topics: string[];     
+  jurisdictions: string[];
+  industries: string[];   
+  topic_domains: string[];     
   enforcement: string;
   date: string;
   description: string;
-  [key: string]: string | string[]; 
+  [key: string]: string | string[]
 };
 
 
