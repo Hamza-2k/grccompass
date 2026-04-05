@@ -1,48 +1,38 @@
 "use client";
-
 import styles from "./grc-matrix.module.css";
 import StatsCard from "./components/statscard";
 import InteractableTable from "./components/table";
 import FilterPanel from "./components/filterpanel";
 import { Filters, StatCard,DataRow } from "./types/grc-matrix-types";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { getBrowserSupabase } from "@/lib/supabase/client";
-
+import {formats,exportToPDF}  from "./components/helper/formats/index"
 
 
 export default function GRCMatrixPage() {
-const [updatedRow, setUpdatedRow] = useState<DataRow[]>([]);
+const [updatedRow, setUpdatedRow] = useState<DataRow[]>([]);//the array where we fetch data   from supabase and  populate the filter 
+const [selectedRows, setSelectedRows] = useState<DataRow []>([]);//Selected row for export/reporting. ONLY used when user clicks on rows
 const request=useRef(0)
-console.log("Updated row state in GRCMatrixPage:", updatedRow);
+//console.log(selectedRows)
+  
 
-  // This page will eventually get data from supabase for now using static data.
-  // It's fine to call supabase directly in this component (client component) as we're using row level security
-  // and all data fetching is scoped to the logged in user. We can also use server components and call supabase
-  // there if we want, but it's not necessary for security purposes.
 
-  // Stats card is dynamically filled.
-  // Add logic to fill in value on table data. Can change add/remove cards as we wish.
 
   function calculateStats(data: DataRow[]): StatCard[] {
     const frameworks = data.length;
-
+    console.log(data)
    return [
       { label: "Frameworks", value: frameworks },
-      { label: "Jurisdictions", value:  new Set(data.map(row => row.jurisdiction)).size },
-      { label: "Industries", value: new Set(data.flatMap(row => row.industry)).size },
+      { label: "Jurisdictions", value:  new Set(data.flatMap(row => row.jurisdictions)).size },
+      { label: "Industries", value: new Set(data.flatMap(row => row.industries)).size },
       { label: "Mandatory", value: data.filter(row => row.enforcement.toLowerCase() === "active").length },
     ];
   }
 
-  // Retrieve this data from data base. Figure out how to deal with multiple rows.
-
-
   
 async function handleDataUpdate(updatedFilters: Filters) {
   const supabase = getBrowserSupabase();  
-      const myId = ++request.current; // capture this request's id
-
-
+      const myId = ++request.current; // used to prevent re-rendering the page
 try{
     const normalizeParam = (v?: string[] | string) => {
       if (v == null) return null;
@@ -61,10 +51,8 @@ try{
 
     const { data, error } = await supabase.rpc("filter_frameworks", params);
 
-    console.log("RPC result:", { myId, data, error });
 
     if (myId !== request.current) {
-      console.log("Discarding stale response", myId);
       return;
     }
 
@@ -74,23 +62,32 @@ try{
       return;
     }
 
-    // Map RPC rows to DataRow shape if present
-
 
     setUpdatedRow(data);
     }catch (err) {
       console.error("Error in handleDataUpdate:", err);
     }
-
-    
-  
-
-    // This function will be called when filters are updated in the FilterPanel component.
-    // You can use the updatedFilters to fetch new data from your database and update the table.
-
     } 
 
+
+
+function handleRow(name: string) {
+
+  const row = updatedRow.find(row => row.name === name);
+
+
+  if (!row) {
+    console.error("Row not found for name:", name);
+    return;
+  }
+  const Duplicate=selectedRows.find(row=>row.name===name)
+  if (Duplicate) return;
+
+
+  setSelectedRows([...selectedRows,row])
   
+}
+
   // Object Keys in here HAVE to match keys in tableData
   const columnHeader = [
     "Name",
@@ -122,9 +119,24 @@ try{
       <InteractableTable
         data={updatedRow}
         headers={columnHeader}
-        hasExport={true}
+        hasExport={updatedRow.length>1?true:false}
+        typeExport={(btn:string)=>{
+            switch(btn){
+              case 'Excel':
+                formats.exportToExcel(selectedRows)
+                break;
+
+              case 'CSV':
+                formats.exportToCSV(selectedRows)
+              case 'Pdf':
+                exportToPDF(selectedRows)
+                break;
+
+
+
+        }}}
+        buttonFunc={handleRow}
         hasSearch={true}
-        buttonFunc={(id: number) => "nothing"}
       />
     </>
   );

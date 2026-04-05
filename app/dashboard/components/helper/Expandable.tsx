@@ -5,6 +5,7 @@ import styles from "./../table.module.css";
 
 export  function ExpandableCell({ text }: { text: string }) {
   const [expanded, setExpanded] = useState(false);
+  
   const limit = 80;
   const isLong = text.length > limit;
 
@@ -13,8 +14,11 @@ export  function ExpandableCell({ text }: { text: string }) {
       {expanded ? text : `${text.slice(0, limit)}${isLong ? "..." : ""}`}
       {isLong && (
         <button
-          className={`${styles.tablePill} ${styles.minWidth150}`}
-          onClick={() => setExpanded(!expanded)}
+          className={styles.tablePill}
+          onClick={(e) => {
+            e.stopPropagation();
+            setExpanded(!expanded);
+          }}
           type="button"
         >
           {expanded ? "Show less" : "Show more"}
