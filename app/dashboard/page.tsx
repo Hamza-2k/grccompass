@@ -13,14 +13,9 @@ export default function GRCMatrixPage() {
 const [updatedRow, setUpdatedRow] = useState<DataRow[]>([]);//the array where we fetch data   from supabase and  populate the filter 
 const [selectedRows, setSelectedRows] = useState<DataRow []>([]);//Selected row for export/reporting. ONLY used when user clicks on rows
 const request=useRef(0)
-//console.log(selectedRows)
-  
-
-
 
   function calculateStats(data: DataRow[]): StatCard[] {
     const frameworks = data.length;
-    console.log(data)
    return [
       { label: "Frameworks", value: frameworks },
       { label: "Jurisdictions", value:  new Set(data.flatMap(row => row.jurisdictions)).size },
@@ -29,7 +24,6 @@ const request=useRef(0)
     ];
   }
 
-  
 async function handleDataUpdate(updatedFilters: Filters) {
   const supabase = getBrowserSupabase();  
       const myId = ++request.current; // used to prevent re-rendering the page
@@ -70,25 +64,18 @@ try{
     } 
 
 
-
 function handleRow(name: string) {
-
-  const row = updatedRow.find(row => row.name === name);
-
-
+  const row = updatedRow.find(r => r.name === name);
   if (!row) {
     console.error("Row not found for name:", name);
     return;
   }
-  const Duplicate=selectedRows.find(row=>row.name===name)
-  if (Duplicate) return;
-
-
-  setSelectedRows([...selectedRows,row])
-  
+  setSelectedRows(prev =>
+    prev.some(r => r.name === name)
+      ? prev.filter(r => r.name !== name) 
+      : [...prev, row]                    
+  ); 
 }
-
-  // Object Keys in here HAVE to match keys in tableData
   const columnHeader = [
     "Name",
     "Regulation Type",
@@ -131,9 +118,6 @@ function handleRow(name: string) {
               case 'Pdf':
                 exportToPDF(selectedRows)
                 break;
-
-
-
         }}}
         buttonFunc={handleRow}
         hasSearch={true}
