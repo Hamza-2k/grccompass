@@ -20,13 +20,13 @@ export default function AuditLogPage() {
         <h1>Audit log</h1>
         <p>View who made changes made in the database.</p>
       </div>
-      <InteractableTable
+      {/* <InteractableTable
         data={tempTableData}
         headers={columnHeader}
         hasExport={false}
         hasSearch={false}
         buttonFunc={(id: number) => "nothing"}
-      />
+      /> */}
     </>
   );
 }

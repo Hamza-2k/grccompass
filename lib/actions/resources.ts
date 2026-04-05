@@ -19,12 +19,12 @@ export async function createResource(input: {
       framework = null,
     } = input;
 
-    if (!title || !title.trim()) {
-      return 'Error creating resource: missing title';
+    if (!title?.trim()) {
+      return { success: false, error: 'Missing title' };
     }
 
-    if (!content || !content.trim()) {
-      return 'Error creating resource: empty content';
+    if (!content?.trim()) {
+      return { success: false, error: 'Empty content' };
     }
 
     const [resource] = await db
@@ -40,7 +40,7 @@ export async function createResource(input: {
     const embeddingRows = await generateEmbeddings(content);
 
     if (!embeddingRows.length) {
-      return 'Error creating resource: no chunks generated';
+      return { success: false, error: 'No chunks generated' };
     }
 
     await db.insert(embeddingsTable).values(
@@ -51,12 +51,17 @@ export async function createResource(input: {
       }))
     );
 
-    return 'Resource successfully created.';
+    return { success: true };
+
   } catch (error) {
     console.error('createResource error:', error);
 
-    return error instanceof Error
-      ? `Error creating resource: ${error.message}`
-      : 'Error creating resource';
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : 'Error creating resource',
+    };
   }
 }

@@ -1,7 +1,7 @@
 import { embed, streamText } from 'ai';
 import { cosineDistance, desc, gt, eq, sql } from 'drizzle-orm';
 
-import { ollama } from '@/lib/ai/ollama';
+// import { ollama } from '@/lib/ai/ollama';
 import { google } from '@ai-sdk/google';
 import { db } from '@/lib/db';
 import { embeddings } from '@/lib/db/schema/embeddings';
@@ -37,9 +37,7 @@ export async function POST(req: Request) {
     }
 
     const { embedding } = await embed({
-      model: ollama.embeddingModel(
-        process.env.OLLAMA_EMBED_MODEL || 'nomic-embed-text',
-      ),
+      model: google.embeddingModel('gemini-embedding-001'),
       value: userMessage,
     });
 
@@ -81,7 +79,7 @@ export async function POST(req: Request) {
     }
 
     const result = streamText({
-      model: google('gemini-2.0-flash'),
+      model: google('gemini-2.5-flash'),
       system:
         'You are a cybersecurity compliance assistant. ' +
         'Answer only using the provided document context. ' +

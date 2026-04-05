@@ -34,40 +34,6 @@ export default function Chat() {
     }
   }, [bootstrapped, setMessages]);
 
-  async function handlePdfUpload(e: React.FormEvent) {
-    e.preventDefault();
-
-    if (!pdfFile) {
-      setUploadMessage('Please select a PDF file.');
-      return;
-    }
-
-    try {
-      setIsUploading(true);
-      setUploadMessage('');
-
-      const formData = new FormData();
-      formData.append('file', pdfFile);
-
-      const res = await fetch('/api/upload-pdf', {
-        method: 'POST',
-        body: formData,
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        setUploadMessage(data.error || 'PDF upload failed.');
-      } else {
-        setUploadMessage(data.message || 'PDF uploaded successfully.');
-        setPdfFile(null);
-      }
-    } catch {
-      setUploadMessage('Failed to upload PDF.');
-    } finally {
-      setIsUploading(false);
-    }
-  }
 
   return (
     <div className="flex h-screen bg-gray-50 overflow-hidden">
