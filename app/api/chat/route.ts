@@ -2,6 +2,7 @@ import { embed, streamText } from 'ai';
 import { cosineDistance, desc, gt, eq, sql } from 'drizzle-orm';
 
 import { ollama } from '@/lib/ai/ollama';
+import { google } from '@ai-sdk/google';
 import { db } from '@/lib/db';
 import { embeddings } from '@/lib/db/schema/embeddings';
 import { resources } from '@/lib/db/schema/resources';
@@ -9,7 +10,6 @@ import { resources } from '@/lib/db/schema/resources';
 export async function POST(req: Request) {
   try {
     const { messages } = await req.json();
-
     const lastMessage = messages.at(-1);
 
     const userMessage =
@@ -26,8 +26,7 @@ export async function POST(req: Request) {
 
     if (greetingOnly) {
       const result = streamText({
-        model: ollama(process.env.OLLAMA_CHAT_MODEL || 'llama3.2'),
-        think: false,
+        model: google('gemini-2.5-flash'),
         system:
           'You are a friendly cybersecurity compliance assistant.',
         prompt:
@@ -71,8 +70,7 @@ export async function POST(req: Request) {
 
     if (!context) {
       const result = streamText({
-        model: ollama(process.env.OLLAMA_CHAT_MODEL || 'llama3.2'),
-        think: false,
+        model: google('gemini-2.5-flash'),
         system:
           'You must not answer from general knowledge. ' +
           `If there is no retrieved document context, reply exactly with: "I don't know based on the uploaded documents."`,
@@ -83,8 +81,7 @@ export async function POST(req: Request) {
     }
 
     const result = streamText({
-      model: ollama(process.env.OLLAMA_CHAT_MODEL || 'llama3.2'),
-      think: false,
+      model: google('gemini-2.0-flash'),
       system:
         'You are a cybersecurity compliance assistant. ' +
         'Answer only using the provided document context. ' +
