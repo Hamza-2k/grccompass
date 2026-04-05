@@ -25,6 +25,7 @@
     "file-saver": "^2.0.5",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.7",
+    "json-diff-kit": "^1.0.35",
     "lucide-react": "^0.577.0",
     "nanoid": "^5.1.7",
     "next": "16.1.6",
