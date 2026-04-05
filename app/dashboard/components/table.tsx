@@ -3,7 +3,9 @@ import styles from "./table.module.css";
 import { Row } from "@/app/dashboard/types/table-types";
 import { DataRow } from "../types/grc-matrix-types";
 import { ExpandableCell } from "./helper/Expandable";
-
+import { useState, useMemo } from "react";
+import { Popover,PopoverTrigger,PopoverContent } from "../../../components/ui/popover"
+3
 // This function provides styling to individual data cells
 function cellStyle(header: string, cellData: string | string[] | undefined) {
   // Tag row
@@ -57,17 +59,32 @@ export default function InteractableTable({
   data,
   headers,
   hasExport,
+  typeExport,
   buttonFunc,
   hasSearch,
 }: {
   data: DataRow[];
   headers: string[]; // Object with string key/
   hasExport: boolean;
+  typeExport: any;
   hasSearch: boolean;
   buttonFunc: any;
 }) {
-  // Get keys. These are for mapping only. Not table header.
-  const tableHeaders = data.length === 0 ? [] : Object.keys(data[0]);
+const [query, setQuery] = useState("");
+
+  const filteredData = useMemo(() => {
+    if (!query) return data;
+    const q = query.trim().toLowerCase();
+    return data.filter((r) => {
+      const nameVal = (r as any).name;
+      const nameStr = Array.isArray(nameVal)
+        ? nameVal.join(" ")
+        : String(nameVal ?? "");
+      return nameStr.toLowerCase().includes(q);
+    });
+  }, [data, query]);
+
+  const tableHeaders = filteredData.length === 0 ? [] : Object.keys(filteredData[0]);
 
   return (
     <div className={styles.tableCard}>
@@ -87,21 +104,49 @@ export default function InteractableTable({
               </svg>
             </span>
             {/* Need to add logic to search bar. Filter data recieved. Not search database. */}
+            
             <input
               className={styles.searchInput}
               type="text"
               placeholder="Search frameworks…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
             />
           </div>
         )}
         {hasExport && (
-          // Need to add logit to export button
-          <button
-            className={`${styles.btnSm} ${styles.btnPrimary}`}
-            type="button"
-          >
-            Export
-          </button>
+          <Popover>
+        <PopoverTrigger className={`${styles.btnSm} ${styles.btnPrimary}`}
+          type="button">
+  
+          Export
+        </PopoverTrigger>
+
+    <PopoverContent className="w-56 p-2">
+      <div className="flex flex-col gap-2">
+        <button
+          className="w-full text-left px-3 py-2 rounded hover:bg-gray-100"
+          onClick={() => {typeExport('Pdf')}}
+        >
+          PDF
+        </button>
+
+        <button
+          className="w-full text-left px-3 py-2 rounded hover:bg-gray-100"
+          onClick={() => {}}
+        >
+          Word
+        </button>
+
+        <button
+          className="w-full text-left px-3 py-2 rounded hover:bg-gray-100"
+          onClick={()=>{typeExport('Excel')}}
+        >
+          Excel
+        </button>
+      </div>
+    </PopoverContent>
+  </Popover>
         )}
       </div>
       {/* Actual table */}
@@ -115,17 +160,24 @@ export default function InteractableTable({
             </tr>
           </thead>
           {/* Display empty row if no data */}
-          {data.length === 0 ? (
+          {filteredData.length === 0 ? (
             <tbody>
               <tr></tr>
             </tbody>
           ) : (
             <tbody>
-              {data.map((row, index) => (
+              {filteredData.map((row, index) => (
                 <tr key={index}>
                   {tableHeaders.map((header) => {
+
                     return (
-                      <td key={header}>{cellStyle(header, row[header])}</td>
+                      <td key={header}
+                      
+                      onClick={() => buttonFunc(row.name)}
+                        className={styles.active}
+                      >
+                        {cellStyle(header, row[header])}
+                        </td>
                     );
                   })}
                   <td>
@@ -133,7 +185,7 @@ export default function InteractableTable({
                     {row.name && row.name.length > 0 &&
                     <button
                       className={`${styles.btnSm} ${styles.blue}`}
-                      onClick={buttonFunc}
+                      //onClick={buttonFunc}
                       type="button"
                     >
                       Details

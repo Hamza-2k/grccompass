@@ -1,3 +1,4 @@
+"use client"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
@@ -14,11 +15,17 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { login } from "@/app/auth/actions"
+import { ForgotPassword } from "@/app/auth/actions"
+import {useActionState} from 'react'
+
 export function ForgetForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+      const initialState = {error: null as string | null, success: null as string | null}
+
+      const [state, formAction] = useActionState(ForgotPassword, initialState);
+  
   return (
     <div className={cn("fw-full max-w-md mx-auto", className)} {...props}>
       <Card>
@@ -29,7 +36,7 @@ export function ForgetForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={login}>
+          <form action={formAction}>
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="email">Email Address</FieldLabel>
