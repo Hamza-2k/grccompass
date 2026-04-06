@@ -18,6 +18,7 @@ type SidebarProps = {
 
 const navLinks: NavInfo[] = [
   { label: "GRC Framework Matrix", href: "/dashboard" },
+  { label: "NIST CSF 2.0 Coverage", href: "/dashboard/NIST-CSF2-coverage" },
   { label: "GRC Chatbot", href: "/dashboard/chatbot" },
   // { label: "Settings", href: "/dashboard/settings" }, // Uncomment if we add back settings page
 ];
