@@ -17,7 +17,7 @@ interface FrameworkData {
   label: string; // This will be framework name & version name
 }
 
-export default function AuditLogPage() {
+export default function CoveragePage() {
   // UI state render when: loading/error
   const [isLoading, setIsLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
