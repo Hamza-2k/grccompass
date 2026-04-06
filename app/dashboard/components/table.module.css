@@ -96,7 +96,9 @@
 .table tbody tr:active {
   background: var(--bg);
 }
-
+.rowActive {
+  background: var(--bg);
+}
 .table tbody tr:last-child {
   border-bottom: none;
 }

@@ -71,7 +71,7 @@ export default function InteractableTable({
   buttonFunc: any;
 }) {
 const [query, setQuery] = useState("");
-
+const [selectedRows, setSelectedRows] = useState(new Set());
   const filteredData = useMemo(() => {
     if (!query) return data;
     const q = query.trim().toLowerCase();
@@ -114,7 +114,7 @@ const [query, setQuery] = useState("");
             />
           </div>
         )}
-        {hasExport && (
+          {hasExport && (
           <Popover>
         <PopoverTrigger className={`${styles.btnSm} ${styles.btnPrimary}`}
           type="button">
@@ -167,20 +167,38 @@ const [query, setQuery] = useState("");
           ) : (
             <tbody>
               {filteredData.map((row, index) => (
-                <tr key={index}>
+              <tr
+                key={index}
+                onClick={() => {
+                  setSelectedRows(prev => {
+                    const newSet = new Set(prev);
+
+                    if (newSet.has(row.name)) {
+                      newSet.delete(row.name); // unselect
+                    } else {
+                      newSet.add(row.name); // select
+                    }
+
+                    return newSet;
+                  });
+                }}
+                className={selectedRows.has(row.name) ? styles.rowActive : ""}
+>
+                 
                   {tableHeaders.map((header) => {
 
                     return (
                       <td key={header}
-                      
+                      className={selectedRows.has(row.name) ? styles.rowActive : ""}      
+
                       onClick={() => buttonFunc(row.name)}
-                        className={styles.active}
                       >
                         {cellStyle(header, row[header])}
                         </td>
                     );
                   })}
                   <td>
+                   
                     {/* Need to add logic so that is grabs id of row and calls buttonFunc*/}
                     {row.name && row.name.length > 0 &&
                     <button
