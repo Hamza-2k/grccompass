@@ -7,6 +7,7 @@ import {
   useDraftStore,
   type subcategory,
 } from "../zustandDataStore/useAddFrameworkDraftStore";
+import * as XLSX from "xlsx";
 import styles from "../add-framework.module.css";
 
 interface Relation {
@@ -83,6 +84,58 @@ export default function StepFourForm() {
     updateReferenceValue(newRefernce);
   };
 
+  const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    // This import only valid
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const buffer = await file.arrayBuffer();
+    const workbook = XLSX.read(buffer, { type: "array" });
+    if (!workbook) return; // Empty file, return early.
+
+    // Grab first sheet
+    const sheetName = workbook.SheetNames[0];
+    const worksheet = workbook.Sheets[sheetName];
+
+    // Convert to JSON (array of arrays)
+    const rawData: string[][] = XLSX.utils.sheet_to_json(worksheet, {
+      header: 1,
+      defval: "", // Default value when empty
+    });
+
+    // Get a set of valid NIST names
+    const validSubcategories = new Set(subcategories.map((s) => s.name));
+
+    // Filters/Extracts valid mappings only. If multiple rows map to same subcategory. Only keep first row, ignore rest.
+    const validMappings = rawData
+      .filter((row) => {
+        const hasValue = validSubcategories.has(row[0]);
+        if (hasValue) {
+          validSubcategories.delete(row[0]); // Ignores any additional mapping.
+          return hasValue;
+        }
+        return false;
+      })
+      .map((row) => ({
+        name: row[0],
+        reference: row[1],
+      }));
+
+    // Update local storage for mappings.
+    console.log(validMappings);
+    validMappings.forEach((mapping) => {
+      // Checks if already a mapping stored
+      const check = stepFour.subcategories.some(
+        (subCategory) => subCategory.name === mapping.name,
+      );
+      if (check) {
+        updateReferenceValue(mapping);
+      } else {
+        updateStepFour(mapping);
+      }
+    });
+  };
+
   // Submit form and navigate to next step. Data is already saved in Zustand store and persisted to localStorage.
   const onSubmit = (event: React.SubmitEvent) => {
     event.preventDefault();
@@ -115,6 +168,23 @@ export default function StepFourForm() {
       {/* Submit (note: state is auto saved on change,
       this just provides feedack on required fields to user) */}
       <div className={`${styles.buttonWrapper} ${styles.top}`}>
+        <p className={styles.importText}>
+          You can manually add mappings or import .xlsx,.xls,.csv. Note: Import
+          looks at first two columns of first sheet to parse. Example format: |
+          name | Reference |
+        </p>
+        <label
+          className={`${styles.primaryButton} ${styles.importButton}`}
+          style={{ cursor: "pointer" }}
+        >
+          Import
+          <input
+            type="file"
+            onChange={handleImport}
+            style={{ display: "none" }} // Completely hides the ugly default UI
+            accept=".xlsx,.xls,.csv"
+          />
+        </label>
         <button className={styles.primaryButton} type="submit">
           Save and Continue
         </button>

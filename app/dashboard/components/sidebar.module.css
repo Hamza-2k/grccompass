@@ -1,6 +1,7 @@
 .sidebar {
   width: var(--sidebar-w);
   height: 100vh;
+  height: 100svh; /* Small viewport height */
   background: var(--sb-bg);
   border-right: 1px solid var(--sb-border);
   display: flex;
@@ -103,6 +104,9 @@
     top: 0;
     left: 0;
     z-index: 40;
+    height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom, 24px);
+    box-sizing: border-box;
     transform: translateX(-100%);
     transition: transform 0.22s ease;
   }
