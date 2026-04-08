@@ -105,7 +105,7 @@ export default function Chat() {
             </button>
           </form>
           <p className="text-center text-[10px] text-gray-400 mt-3">
-            Powered by Gemini 2.5 Flash & Drizzle RAG
+            Powered by Gemini 2.5 Flash Lite & Drizzle RAG
           </p>
         </footer>
       </main>

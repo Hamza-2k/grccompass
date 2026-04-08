@@ -26,7 +26,7 @@ export async function POST(req: Request) {
 
     if (greetingOnly) {
       const result = streamText({
-        model: google('gemini-2.5-flash'),
+        model: google('gemini-2.5-flash-lite'),
         system:
           'You are a friendly cybersecurity compliance assistant.',
         prompt:
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
 
     if (!context) {
       const result = streamText({
-        model: google('gemini-2.5-flash'),
+        model: google('gemini-2.5-flash-lite'),
         system:
           'You must not answer from general knowledge. ' +
           `If there is no retrieved document context, reply exactly with: "I don't know based on the uploaded documents."`,
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
     }
 
     const result = streamText({
-      model: google('gemini-2.5-flash'),
+      model: google('gemini-2.5-flash-lite'),
       system:
         'You are a cybersecurity compliance assistant. ' +
         'Answer only using the provided document context. ' +
