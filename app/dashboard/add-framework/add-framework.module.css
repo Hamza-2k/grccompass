@@ -230,6 +230,7 @@
   margin-top: 16px;
   display: flex;
   justify-content: flex-end;
+  align-items: center;
 }
 
 .buttonWrapper.top {
@@ -250,6 +251,17 @@
   border-radius: 8px;
   padding: 8px 12px;
   cursor: pointer;
+}
+
+.importButton {
+    background: var(--navy);
+    border: 1px solid var(--navy);
+    color: var(--surface);
+    margin-right: 10px;
+}
+
+.importText {
+    margin-right: 10px;
 }
 
 .primaryButton:hover {

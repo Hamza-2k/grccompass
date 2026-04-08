@@ -4,7 +4,10 @@
   border-radius: 10px;
   box-shadow: var(--shadow-xs);
   overflow: hidden;
+
 }
+
+
 
 .tableActions {
   display: flex;
@@ -83,8 +86,19 @@
 
 .table tbody tr {
   border-bottom: 1px solid var(--border);
+  cursor: pointer;
+
 }
 
+.table tbody tr:hover {
+  background: var(--bg);
+}
+.table tbody tr:active {
+  background: var(--bg);
+}
+.rowActive {
+  background: var(--bg);
+}
 .table tbody tr:last-child {
   border-bottom: none;
 }
@@ -121,7 +135,7 @@
   font-weight: 600;
   color: var(--tx-primary);
   white-space: nowrap;
-}
+  }
 
 .minWidth200 {
     min-width: 200px;

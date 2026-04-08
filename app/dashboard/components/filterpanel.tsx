@@ -4,6 +4,7 @@ import styles from "./filterpanel.module.css";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { use, useEffect, useState } from "react";
 
+
 type Filter = {
   id: string;
   label: string;
@@ -175,6 +176,7 @@ const handleChange = (filterType: string, value: string) => {
             <label>Jurisdiction</label>
             {/* Add state and on change logic  */}
             <select
+              title="jurdiction"
               className={styles.select}
               value={selectedJurisdiction}
               onChange={(e) => handleChange("jurisdiction", e.target.value)}
@@ -194,6 +196,7 @@ const handleChange = (filterType: string, value: string) => {
             <label>Industry / Sector</label>
             {/* Add state and on change logic  */}
             <select
+              title="Industry_Sector"
               className={styles.select}
               value={selectedIndSec}
               onChange={(e) => handleChange("industry", e.target.value)}
@@ -213,6 +216,8 @@ const handleChange = (filterType: string, value: string) => {
             <label>Compliance Domain</label>
             {/* Add state and on change logic  */}
             <select
+              title="compliance_domain"
+            
               className={styles.select}
               value={selectedCompliance}
               onChange={(e) => handleChange("compliance", e.target.value)}
@@ -232,6 +237,7 @@ const handleChange = (filterType: string, value: string) => {
             <label>Regulation Type</label>
             {/* Add state and on change logic  */}
             <select
+              title="type"
               className={styles.select}
               value={selectedType}
               onChange={(e) => handleChange("type", e.target.value)}
@@ -251,6 +257,7 @@ const handleChange = (filterType: string, value: string) => {
             <label>Enforcement</label>
             {/* Add state and on change logic  */}
             <select
+              title="enforcment"
               className={styles.select}
               value={selectedEnforcement}
               onChange={(e) => handleChange("enforcement", e.target.value)}

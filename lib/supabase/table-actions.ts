@@ -56,3 +56,52 @@ export async function supabaseDelete(
   revalidatePath(path);
   return { success: true };
 }
+
+// Update a record given two ID, table, and payload. Relavidates given path.
+export async function supabaseTwoKeyUpdate(
+  table: string,
+  id_field_1: string,
+  id_1: string,
+  id_field_2: string,
+  id_2: string,
+  payload: any,
+  path: string,
+) {
+  const supabase = await CreateSupabaseServerClient();
+
+  const { error } = await supabase
+    .from(table)
+    .update(payload)
+    .eq(id_field_1, id_1)
+    .eq(id_field_2, id_2);
+
+  if (error) return { success: false, error: error.message };
+
+  // Refreshes UI/Cache
+  revalidatePath(path);
+  return { success: true };
+}
+
+// Delete a record given two ID table with payload. Relavidates given path.
+export async function supabaseTwoKeyDelete(
+  table: string,
+  id_field_1: string,
+  id_1: string,
+  id_field_2: string,
+  id_2: string,
+  path: string,
+) {
+  const supabase = await CreateSupabaseServerClient();
+
+  const { error } = await supabase
+    .from(table)
+    .delete()
+    .eq(id_field_1, id_1)
+    .eq(id_field_2, id_2);
+
+  if (error) return { success: false, error: error.message };
+
+  // Refreshes UI/Cache
+  revalidatePath(path);
+  return { success: true };
+}

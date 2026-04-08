@@ -2,10 +2,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { CreateSupabaseServerClient } from "@/lib/supabase/server";
+import { SupabaseClient } from "@supabase/supabase-js";
 
-export async function login(formData: FormData) {
-  console.log("Login form submitted with data:");
-
+export async function login(prevState:{error:string|null},formData: FormData) {
   const supabase = await CreateSupabaseServerClient();
 
   const data = {
@@ -14,23 +13,28 @@ export async function login(formData: FormData) {
   };
 
   const { error } = await supabase.auth.signInWithPassword(data);
-  console.log("LOGIN ERROR:", error);
 
   if (error) {
-    redirect(`/login?error=${encodeURIComponent(error.message)}`);
+    return { error: "Invalid login" }
+
   }
 
   revalidatePath("/", "layout");
   redirect("/dashboard");
 }
 
-export async function signup(formData: FormData) {
+
+
+export async function signup(prevState:{error:null|string},formData: FormData) {
   const supabase = await CreateSupabaseServerClient();
 
   const name = (formData.get("name") as string).trim();
   const email = (formData.get("email") as string).trim();
   const password = formData.get("password") as string;
-
+  const confirmPassword = formData.get("confirmPassword")?.toString()
+  if (password !== confirmPassword) {
+    return { error: "Passwords do not match" }
+  }
   const payload = {
     email: email,
     password: password,
@@ -42,15 +46,12 @@ export async function signup(formData: FormData) {
     },
   };
 
-  console.log("signup payload (email):", payload.email);
 
-  const res = await supabase.auth.signUp(payload);
-  console.log("supabase signUp response:", res);
 
-  // res may contain data and/or error depending on auth settings
-  if (res.error) {
-    console.log("signUp error:", res.error.message);
-    redirect(`/signup?error=${encodeURIComponent(res.error.message)}`);
+  const {  data, error } = await supabase.auth.signUp(payload);
+
+  if (data.user) {
+    return { error: "This email is already registered. Try logging in." }
   }
 
   revalidatePath("/", "layout");
@@ -68,4 +69,57 @@ export async function signout() {
 
   revalidatePath("/", "layout");
   redirect("/login");
+}
+
+export async function ForgotPassword(
+  prevState: { error: string | null; success: string | null },
+  formData: FormData
+) {
+  const supabase = await CreateSupabaseServerClient()
+
+  const email = formData.get("email")?.toString()
+
+  if (!email) {
+    return { error: "Email is required", success: null }
+  }
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://grccompass.vercel.app/login/update-password",
+  })
+
+  if (error) {
+    return { error: error.message, success: null }
+  }
+
+  return {
+    error: null,
+    success: "If this email exists, a reset link has been sent."
+  }
+}
+
+
+export async function UpdatePassword(
+  prevState: { error: string | null },
+  formData: FormData
+) {
+
+  const supabase = await CreateSupabaseServerClient()
+
+  const password = formData.get("password")?.toString()
+  const confirmPassword = formData.get("confirmPassword")?.toString()
+
+  if (password !== confirmPassword) {
+    return { error: "Passwords do not match" }
+  }
+
+
+  const { error } = await supabase.auth.updateUser({
+    password: password,
+  })
+
+  if (error) {
+    return { error: error.message }
+  }
+  revalidatePath("/", "layout")
+  redirect("/login")
 }
