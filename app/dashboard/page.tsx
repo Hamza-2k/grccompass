@@ -14,6 +14,8 @@ const [updatedRow, setUpdatedRow] = useState<DataRow[]>([]);//the array where we
 const [selectedRows, setSelectedRows] = useState<DataRow []>([]);//Selected row for export/reporting. ONLY used when user clicks on rows
 const request=useRef(0)
 
+
+
   function calculateStats(data: DataRow[]): StatCard[] {
     const frameworks = data.length;
    return [
@@ -27,14 +29,13 @@ const request=useRef(0)
 async function handleDataUpdate(updatedFilters: Filters) {
   const supabase = getBrowserSupabase();  
       const myId = ++request.current; // used to prevent re-rendering the page
-try{
+  try{
     const normalizeParam = (v?: string[] | string) => {
       if (v == null) return null;
       const arr = Array.isArray(v) ? v : [v];
       if (arr.includes("*")) return null;
       return arr;
     };
-
     const params = {
       p_jurisdiction_ids: normalizeParam(updatedFilters.jurisdictionId),
       p_industry_ids: normalizeParam(updatedFilters.industryId),
@@ -42,29 +43,21 @@ try{
       p_regulation_types: normalizeParam(updatedFilters.type),
       p_enforcement: normalizeParam(updatedFilters.enforcement),
     };
-
     const { data, error } = await supabase.rpc("filter_frameworks", params);
-
-
     if (myId !== request.current) {
       return;
     }
-
     if (error) {
       console.error("RPC error:", error);
       setUpdatedRow([]);
       return;
     }
-
-
     setUpdatedRow(data);
     }catch (err) {
       console.error("Error in handleDataUpdate:", err);
     }
     } 
-
-
-function handleRow(name: string) {
+    function handleRow(name: string) {
   const row = updatedRow.find(r => r.name === name);
   if (!row) {
     console.error("Row not found for name:", name);
@@ -86,8 +79,6 @@ function handleRow(name: string) {
     "Effective Date",
     "Description",
   ];
-
-
   return (
     <>
       <div className={styles.pageHeader}>
@@ -112,10 +103,10 @@ function handleRow(name: string) {
               case 'Excel':
                 formats.exportToExcel(selectedRows)
                 break;
-
               case 'CSV':
                 formats.exportToCSV(selectedRows)
-              case 'Pdf':
+                break;
+              case 'PDF':
                 exportToPDF(selectedRows)
                 break;
         }}}
