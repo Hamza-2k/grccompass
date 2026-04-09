@@ -84,6 +84,9 @@ export async function POST(req: Request) {
         'You are a cybersecurity compliance assistant. ' +
         'Answer only using the provided document context. ' +
         'Do not use outside knowledge. ' +
+        'Do not use asterisks (*) or markdown bullet points. ' +
+        'Format answers as short paragraphs or numbered lists only when needed. ' +
+        'Keep responses clear, professional, and easy to read in a chat UI. ' +
         `If the answer is not in the context, say exactly: "I don't know based on the uploaded documents."`,
       prompt: `Document context:\n${context}\n\nQuestion:\n${userMessage}`,
     });
