@@ -102,12 +102,14 @@ export async function UpdatePassword(
   prevState: { error: string | null },
   formData: FormData
 ) {
-
   const supabase = await CreateSupabaseServerClient()
+  const { data } = await supabase.auth.getSession()
+  if(!data.session){
+    redirect('/login')
+  }
 
   const password = formData.get("password")?.toString()
   const confirmPassword = formData.get("confirmPassword")?.toString()
-
   if (password !== confirmPassword) {
     return { error: "Passwords do not match" }
   }
@@ -120,6 +122,7 @@ export async function UpdatePassword(
   if (error) {
     return { error: error.message }
   }
+
   revalidatePath("/", "layout")
   redirect("/login")
 }

@@ -4,8 +4,9 @@ import { Row } from "@/app/dashboard/types/table-types";
 import { DataRow } from "../types/grc-matrix-types";
 import { ExpandableCell } from "./helper/Expandable";
 import { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { Popover,PopoverTrigger,PopoverContent } from "../../../components/ui/popover"
-3
+
 // This function provides styling to individual data cells
 function cellStyle(header: string, cellData: string | string[] | undefined) {
   // Tag row
@@ -21,9 +22,10 @@ function cellStyle(header: string, cellData: string | string[] | undefined) {
       </div>
     );
   }
-  // Other row cell styling
   const cellHeader = header.toLowerCase();
   const valueLower = cellData?.toLowerCase();
+   
+  
   switch (cellHeader) {
     case "name":
       return <div className={styles.cellName}>{cellData}</div>;
@@ -54,7 +56,6 @@ function cellStyle(header: string, cellData: string | string[] | undefined) {
    
   }
 }
-
 export default function InteractableTable({
   data,
   headers,
@@ -70,6 +71,7 @@ export default function InteractableTable({
   hasSearch: boolean;
   buttonFunc: any;
 }) {
+const router = useRouter();
 const [query, setQuery] = useState("");
 const [selectedRows, setSelectedRows] = useState(new Set());
   const filteredData = useMemo(() => {
@@ -126,16 +128,16 @@ const [selectedRows, setSelectedRows] = useState(new Set());
       <div className="flex flex-col gap-2">
         <button
           className="w-full text-left px-3 py-2 rounded hover:bg-gray-100"
-          onClick={() => {typeExport('Pdf')}}
+          onClick={() => {typeExport('PDF')}}
         >
           PDF
         </button>
 
         <button
           className="w-full text-left px-3 py-2 rounded hover:bg-gray-100"
-          onClick={() => {}}
+          onClick={() => {typeExport('CSV')}}
         >
-          Word
+          CSV
         </button>
 
         <button
@@ -168,6 +170,7 @@ const [selectedRows, setSelectedRows] = useState(new Set());
             <tbody>
               {filteredData.map((row, index) => (
               <tr
+              
                 key={index}
                 onClick={() => {
                   setSelectedRows(prev => {
@@ -184,7 +187,6 @@ const [selectedRows, setSelectedRows] = useState(new Set());
                 }}
                 className={selectedRows.has(row.name) ? styles.rowActive : ""}
 >
-                 
                   {tableHeaders.map((header) => {
 
                     return (
@@ -203,7 +205,7 @@ const [selectedRows, setSelectedRows] = useState(new Set());
                     {row.name && row.name.length > 0 &&
                     <button
                       className={`${styles.btnSm} ${styles.blue}`}
-                      //onClick={buttonFunc}
+                      onClick={() => router.push(`/dashboard/details/${row.name}`)}
                       type="button"
                     >
                       Details

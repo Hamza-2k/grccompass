@@ -1,3 +1,5 @@
+import { UUID } from "crypto";
+
 export type StatCard = {
   label: string;
   value: number;
