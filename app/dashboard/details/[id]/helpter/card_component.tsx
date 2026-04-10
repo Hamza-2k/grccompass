@@ -24,7 +24,7 @@ export function FrameworkCard({ data }: { data: FrameworkDetail[] }) {
           {data[0]?.framework_metadata.key_requirements && (
             <p className="text-sm text-gray-600">
               <strong>Key Requirements:</strong> {Array.isArray(data[0]?.framework_metadata.key_requirements) 
-                ? data[0]?.framework_metadata.key_requirements.join(', ') 
+                ? data[0]?.framework_metadata.key_requirements.join(':') 
                 : data[0]?.framework_metadata.key_requirements}
             </p>
           )}

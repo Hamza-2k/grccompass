@@ -53,6 +53,7 @@ async function handleDataUpdate(updatedFilters: Filters) {
       return;
     }
     setUpdatedRow(data);
+  
     }catch (err) {
       console.error("Error in handleDataUpdate:", err);
     }

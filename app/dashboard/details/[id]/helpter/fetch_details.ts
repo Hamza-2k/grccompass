@@ -1,9 +1,11 @@
 "use server";
 import { getBrowserSupabase } from '@/lib/supabase/client';
 import { FrameworkDetail } from '../../../types/Detail_type';
+import { ConsoleLogWriter } from 'drizzle-orm';
 
 export async function FetchDetails(name: string): Promise<FrameworkDetail[]> {
     const supabase = getBrowserSupabase();
+
     const { data, error } = await supabase.rpc("get_framework_details", { p_frameworkname: name });
     if (error) {
         console.log('Error fetching framework details:', error);

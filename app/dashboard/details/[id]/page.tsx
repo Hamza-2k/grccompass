@@ -11,15 +11,13 @@ export default  function Frameworkdetail_page() {
     const [frameworkData, setFrameworkData] = useState<FrameworkDetail[]>([]);
     const param_id = useParams().id;
     const decodedName = typeof param_id === 'string' ? decodeURIComponent(param_id) : '';
-    console.log(frameworkData)
-
  useEffect(() => {
         const fetchData = async () => {
             const map = await FetchDetails(decodedName);
             setFrameworkData(map);
         };
         fetchData();
-    }, [decodedName]);
+    }, []);
   return (
     <>           
         <FrameworkCard data={frameworkData} />

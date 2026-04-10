@@ -8,7 +8,6 @@ export function FrameworkTable({ data }: { data: FrameworkDetail[] }) {
     }
     return (
         <>
-            {/* Scrollable Container */}
             <div className="overflow-x-auto border border-gray-200 rounded-2xl bg-white max-h-[600px] overflow-y-auto">
                 <table className="w-full min-w-full text-sm">
                     <thead className="sticky top-0 bg-gray-100 border-b border-gray-300">
@@ -30,15 +29,11 @@ export function FrameworkTable({ data }: { data: FrameworkDetail[] }) {
                                 <td className="px-6 py-4 text-gray-700">{row.mapping?.category_description || '—'}</td>
                                 <td className="px-6 py-4 text-gray-700">{row.mapping?.subcategory_name || '—'}</td>
                                 <td className="px-6 py-4 text-gray-700">{row.mapping?.subsubcategory_description || '—'}</td>
-                                
-                            
-                                
                             </tr>
                         ))}
                     </tbody>
                 </table>
             </div>
-
             <div className="text-xs text-gray-500 mt-3 text-center">
                 {data.length} row{data.length > 1 ? 's' : ''} returned • Scroll horizontally and vertically
             </div>
