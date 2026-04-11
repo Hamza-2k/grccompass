@@ -84,7 +84,7 @@ export async function ForgotPassword(
   }
 
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: "https://grccompass.vercel.app/login/update-password",
+    redirectTo: "https://grccompass.vercel.app/update-password",
   })
 
   if (error) {
