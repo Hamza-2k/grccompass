@@ -10,6 +10,18 @@ export default function Chat() {
   const { messages, setMessages, sendMessage, status } = useChat();
 
   useEffect(() => {
+    const saved = localStorage.getItem('chat-history');
+
+    if (saved) {
+      try {
+        setMessages(JSON.parse(saved));
+        setBootstrapped(true);
+        return;
+      } catch {
+        localStorage.removeItem('chat-history');
+      }
+    }
+
     if (!bootstrapped) {
       setMessages([
         {
@@ -20,12 +32,8 @@ export default function Chat() {
               type: 'text',
               text:
                 "Hello. I'm your cybersecurity compliance assistant.\n\n" +
-'I can help you understand security requirements, compliance frameworks, and risk controls.\n\n' +
-                'You can ask things like:\n' +
-                '• What does this document say about incident response?\n' +
-                '• What controls are mentioned for backups?\n' +
-                '• Summarize the main security requirements.\n\n' +
-                'What can I help you with?',
+                "I can help you understand security requirements, compliance frameworks, and risk controls.\n\n" +
+                "What can I help you with?",
             },
           ],
         },
@@ -34,6 +42,11 @@ export default function Chat() {
     }
   }, [bootstrapped, setMessages]);
 
+  useEffect(() => {
+    if (messages.length > 0) {
+      localStorage.setItem('chat-history', JSON.stringify(messages));
+    }
+  }, [messages]);
 
   return (
     <div className="flex h-screen bg-gray-50 overflow-hidden">
@@ -43,8 +56,24 @@ export default function Chat() {
         <header className="h-16 border-b flex items-center px-8 justify-between bg-white/80 backdrop-blur-md sticky top-0 z-10">
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse" />
-            <h1 className="font-bold text-gray-800">GRC Compass <span className="font-normal text-gray-400 ml-2">| Cybersecurity Assistant</span></h1>
+            <h1 className="font-bold text-gray-800">
+              GRC Compass
+              <span className="font-normal text-gray-400 ml-2">
+                | Cybersecurity Assistant
+              </span>
+            </h1>
           </div>
+
+          <button
+            onClick={() => {
+              localStorage.removeItem('chat-history');
+              setMessages([]);
+              setBootstrapped(false);
+            }}
+            className="text-xs px-3 py-1 border rounded-lg hover:bg-gray-100"
+          >
+            Clear Chat
+          </button>
         </header>
 
         {/* Messages Area */}
@@ -56,8 +85,8 @@ export default function Chat() {
             >
               <div
                 className={`max-w-[75%] rounded-2xl p-4 shadow-sm ${message.role === 'user'
-                    ? 'bg-blue-600 text-white rounded-tr-none'
-                    : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none'
+                  ? 'bg-blue-600 text-white rounded-tr-none'
+                  : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none'
                   }`}
               >
                 <div className={`text-[10px] uppercase font-bold mb-1 opacity-70`}>
@@ -65,7 +94,11 @@ export default function Chat() {
                 </div>
                 <div className="text-sm leading-relaxed">
                   {message.parts.map((part, index) => (
-                    part.type === 'text' && <p key={index}>{part.text}</p>
+                    part.type === 'text' && (
+                      <p key={index} className="whitespace-pre-line">
+                        {part.text}
+                      </p>
+                    )
                   ))}
                 </div>
               </div>

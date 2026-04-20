@@ -57,12 +57,16 @@ export async function POST(req: Request) {
       })
       .from(embeddings)
       .leftJoin(resources, eq(embeddings.resourceId, resources.id))
-      .where(gt(similarity, 0.55))
+      .where(gt(similarity, 0.6))
       .orderBy(desc(similarity))
       .limit(8);
 
     const context = chunks
-      .map(c => `[Document: ${c.title ?? 'Unknown'}${c.framework ? ` | Framework: ${c.framework}` : ''}]\n${c.content}`)
+      .map(
+        c =>
+          `[Source: ${c.title ?? 'Unknown'}${c.framework ? ` | ${c.framework}` : ''
+          }]\n${c.content}`
+      )
       .join('\n\n')
       .trim();
 
@@ -83,11 +87,12 @@ export async function POST(req: Request) {
       system:
         'You are a cybersecurity compliance assistant. ' +
         'Answer only using the provided document context. ' +
+        'Cite sources clearly using [Source: document name]. ' +
         'Do not use outside knowledge. ' +
         'Do not use asterisks (*) or markdown bullet points. ' +
         'Format answers as short paragraphs or numbered lists only when needed. ' +
         'Keep responses clear, professional, and easy to read in a chat UI. ' +
-        `If the answer is not in the context, say exactly: "I don't know based on the uploaded documents."`,
+        'If the answer is not in the context, say exactly: "I don\'t know based on the uploaded documents."',
       prompt: `Document context:\n${context}\n\nQuestion:\n${userMessage}`,
     });
 
